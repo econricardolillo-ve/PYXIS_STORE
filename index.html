@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Storefront — Gadgets, Energía y Oficina</title>
+  <style>
+    :root {
+      --bg-base: #f7f3ed;
+      --bg-surface: #fffdf9;
+      --bg-accent-soft: #f5e2d3;
+      --bg-accent: #e6b89c;
+      --ink-primary: #18181b;
+      --ink-secondary: #52525b;
+      --border-subtle: rgba(24, 24, 27, 0.08);
+      --glass-bg: rgba(255, 253, 249, 0.84);
+      --shadow-neu: 8px 8px 18px rgba(24, 24, 27, 0.06), -6px -6px 14px rgba(255, 255, 255, 0.9);
+      --radius-md: 16px;
+      --radius-lg: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--ink-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    header.top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      min-width: 0;
+      flex: 1 1 220px;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      background: var(--bg-accent-soft);
+      border: 1px solid var(--border-subtle);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--ink-primary);
+      box-shadow: var(--shadow-neu);
+    }
+
+    .brand-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .bcv-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      box-shadow: var(--shadow-neu);
+      flex-wrap: wrap;
+    }
+
+    .bcv-badge input {
+      width: 72px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 0.2rem 0.4rem;
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--ink-primary);
+      background: var(--bg-base);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0.52rem 0.9rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      box-shadow: var(--shadow-neu);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+      min-height: 38px;
+      touch-action: manipulation;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      background: var(--bg-accent-soft);
+    }
+
+    button.primary {
+      background: var(--ink-primary);
+      color: var(--bg-surface);
+      border-color: transparent;
+    }
+
+    button.primary:hover {
+      background: #2e2e34;
+    }
+
+    .hero-banner {
+      margin: 1.25rem auto 0;
+      max-width: 1200px;
+      padding: 0 1.25rem;
+    }
+
+    .hero-card {
+      background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-accent-soft) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: clamp(1.15rem, 3vw, 2rem);
+      box-shadow: var(--shadow-neu);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.15rem;
+    }
+
+    .hero-card h1 {
+      font-size: clamp(1.25rem, 2.8vw, 1.75rem);
+      letter-spacing: -0.03em;
+      margin-bottom: 0.35rem;
+    }
+
+    .hero-card p {
+      color: var(--ink-secondary);
+      max-width: 620px;
+      font-size: clamp(0.88rem, 1.5vw, 0.96rem);
+    }
+
+    .controls-bar {
+      max-width: 1200px;
+      margin: 1.25rem auto 0;
+      padding: 0 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .category-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      flex: 1 1 auto;
+    }
+
+    .pill {
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+    }
+
+    .pill.active {
+      background: var(--ink-primary);
+      color: var(--bg-surface);
+    }
+
+    .search-input {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0.52rem 0.9rem;
+      font-size: 0.9rem;
+      flex: 1 1 230px;
+      max-width: 340px;
+      box-shadow: var(--shadow-neu);
+      color: var(--ink-primary);
+      min-height: 38px;
+    }
+
+    .catalog-grid {
+      max-width: 1200px;
+      margin: 1.25rem auto 3rem;
+      padding: 0 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+      gap: 1.15rem;
+    }
+
+    .product-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.1rem;
+      box-shadow: var(--shadow-neu);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .product-thumb {
+      height: 128px;
+      border-radius: 12px;
+      background: var(--bg-accent-soft);
+      display: grid;
+      place-items: center;
+      font-size: 2.1rem;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .product-cat {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-secondary);
+      font-weight: 600;
+    }
+
+    .product-name {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-top: 0.15rem;
+    }
+
+    .product-desc {
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.2rem;
+    }
+
+    .price-usd {
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    .price-ves {
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      font-weight: 600;
+    }
+
+    .card-footer {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .card-footer button {
+      flex: 1;
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0.35);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      display: none;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer {
+      width: 100%;
+      max-width: 430px;
+      background: var(--bg-surface);
+      height: 100%;
+      padding: 1.25rem;
+      overflow-y: auto;
+      box-shadow: -10px 0 30px rgba(24, 24, 27, 0.12);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0.42);
+      backdrop-filter: blur(5px);
+      z-index: 70;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 860px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: clamp(1rem, 2.5vw, 1.5rem);
+      box-shadow: 0 20px 50px rgba(24, 24, 27, 0.18);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.1rem;
+      padding-bottom: 0.7rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .admin-tabs {
+      display: flex;
+      gap: 0.45rem;
+      margin-bottom: 1.15rem;
+      flex-wrap: wrap;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .stat-box {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 0.85rem 1rem;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+    }
+
+    .stat-val {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-top: 0.2rem;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-bottom: 1rem;
+    }
+
+    table {
+      width: 100%;
+      min-width: 480px;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.55rem 0.45rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+      gap: 0.7rem;
+      margin-bottom: 0.95rem;
+    }
+
+    .form-grid input, .form-grid select, .form-grid textarea {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-base);
+      font-family: inherit;
+      font-size: 0.88rem;
+      color: var(--ink-primary);
+      min-height: 38px;
+    }
+
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      max-height: min(340px, 45dvh);
+      overflow-y: auto;
+      padding: 0.75rem;
+      background: var(--bg-base);
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 0.85rem;
+    }
+
+    .msg {
+      padding: 0.65rem 0.85rem;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      max-width: 88%;
+      word-break: break-word;
+    }
+
+    .msg.bot {
+      background: var(--bg-accent-soft);
+      align-self: flex-start;
+    }
+
+    .msg.user {
+      background: var(--ink-primary);
+      color: var(--bg-surface);
+      align-self: flex-end;
+    }
+
+    canvas#promoCanvas {
+      width: 100%;
+      max-width: 640px;
+      height: auto;
+      aspect-ratio: 2 / 1;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-base);
+      display: block;
+      margin: 0.75rem 0;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.65rem 0;
+      border-bottom: 1px solid var(--border-subtle);
+      gap: 0.5rem;
+    }
+
+    @media (max-width: 640px) {
+      header.top-bar {
+        padding: 0.75rem 0.9rem;
+      }
+
+      .hero-banner,
+      .controls-bar,
+      .catalog-grid {
+        padding-left: 0.9rem;
+        padding-right: 0.9rem;
+      }
+
+      .search-input {
+        max-width: 100%;
+      }
+
+      .nav-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .nav-actions button {
+        flex: 1 1 auto;
+        padding: 0.48rem 0.65rem;
+        font-size: 0.82rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <div class="brand-group">
+      <div class="brand-mark" id="brandMark">RL</div>
+      <div style="min-width:0;">
+        <div class="brand-title" id="brandNameDisplay">Lillo Dropship &amp; Tech</div>
+        <div style="font-size:0.74rem;color:var(--ink-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="campaignTagDisplay">Campaña Activa • Gadgets, Energía y Oficina</div>
+      </div>
+    </div>
+
+    <div class="bcv-badge">
+      <span>Tasa BCV (Bs/$):</span>
+      <input type="number" id="bcvRateInput" step="0.01" min="1" value="52.40" />
+      <button type="button" id="syncBcvBtn" style="padding:0.25rem 0.55rem;font-size:0.78rem;min-height:30px;">Sincronizar</button>
+    </div>
+
+    <div class="nav-actions">
+      <button type="button" id="openAdvisorBtn">Asesor Bot</button>
+      <button type="button" id="openAdminBtn">Panel Admin</button>
+      <button type="button" class="primary" id="openCartBtn">Carrito (<span id="cartCount">0</span>)</button>
+    </div>
+  </header>
+
+  <section class="hero-banner">
+    <div class="hero-card">
+      <div>
+        <h1 id="heroTitleDisplay">Energía portátil, gadgets y suministros de oficina</h1>
+        <p id="heroSubtitleDisplay">Precios transparentes en USD y bolívares sincronizados con la tasa BCV, gestión de inventario dropshipping y asesoría técnica inmediata.</p>
+      </div>
+      <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+        <button type="button" class="primary" onclick="filterCategory('Estaciones de Energía')">Ver Estaciones</button>
+        <button type="button" onclick="openModal('editorModal')">Editor Canvas</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="controls-bar">
+    <div class="category-pills" id="categoryPills"></div>
+    <input type="search" class="search-input" id="searchInput" placeholder="Buscar gadget, inversor, oficina..." />
+  </div>
+
+  <main class="catalog-grid" id="catalogGrid"></main>
+
+  <!-- Cart Drawer -->
+  <div class="drawer-backdrop" id="cartDrawer">
+    <div class="drawer">
+      <div>
+        <div class="modal-header">
+          <h2>Tu Carrito</h2>
+          <button type="button" onclick="closeDrawer('cartDrawer')">Cerrar</button>
+        </div>
+        <div id="cartItemsContainer"></div>
+      </div>
+      <div style="border-top:1px solid var(--border-subtle);padding-top:1rem;">
+        <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:0.25rem;">
+          <span>Total USD:</span>
+          <span id="cartTotalUsd">$0.00</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;color:var(--ink-secondary);font-size:0.9rem;margin-bottom:1rem;">
+          <span>Total Bs (BCV):</span>
+          <span id="cartTotalVes">Bs. 0.00</span>
+        </div>
+        <button type="button" class="primary" style="width:100%;" id="checkoutBtn">Registrar Pedido Dropshipping</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Advisor Bot Modal -->
+  <div class="modal-backdrop" id="advisorModal">
+    <div class="modal-panel" style="max-width:540px;">
+      <div class="modal-header">
+        <h2>Asesor Técnico de Productos</h2>
+        <button type="button" onclick="closeModal('advisorModal')">Cerrar</button>
+      </div>
+      <div class="chat-box" id="chatBox">
+        <div class="msg bot">Hola, soy tu asesor de energía, gadgets y oficina. Pregúntame por respaldo eléctrico, inversores, estaciones portátiles o equipamiento de escritorio.</div>
+      </div>
+      <div style="display:flex;gap:0.5rem;">
+        <input type="text" id="chatInput" class="search-input" style="flex:1;max-width:none;" placeholder="Ej. Necesito respaldar router y laptop por 4 horas..." />
+        <button type="button" class="primary" id="sendChatBtn">Enviar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Canvas Editor Modal -->
+  <div class="modal-backdrop" id="editorModal">
+    <div class="modal-panel" style="max-width:720px;">
+      <div class="modal-header">
+        <h2>Editor de Gráficos Promocionales (Canvas)</h2>
+        <button type="button" onclick="closeModal('editorModal')">Cerrar</button>
+      </div>
+      <div class="form-grid">
+        <input type="text" id="promoHeadline" value="Liquidación de Verano y Respaldo Eléctrico" placeholder="Titular promocional" />
+        <input type="text" id="promoSubline" value="Estaciones portátiles • Inversores • Oficina" placeholder="Subtítulo" />
+      </div>
+      <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+        <button type="button" class="primary" id="renderCanvasBtn">Actualizar Lienzo</button>
+        <button type="button" id="downloadCanvasBtn">Descargar PNG</button>
+      </div>
+      <canvas id="promoCanvas" width="640" height="320"></canvas>
+    </div>
+  </div>
+
+  <!-- Admin Panel Modal -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2>Panel de Administración &amp; Sincronización</h2>
+        <button type="button" onclick="closeModal('adminModal')">Cerrar</button>
+      </div>
+
+      <div class="admin-tabs">
+        <button type="button" class="pill active" data-tab="tabInventory">Inventario y Stock</button>
+        <button type="button" class="pill" data-tab="tabOrders">Pedidos Proveedor</button>
+        <button type="button" class="pill" data-tab="tabMetrics">Métricas y Sheets</button>
+        <button type="button" class="pill" data-tab="tabBranding">Marca y Campaña</button>
+      </div>
+
+      <div id="tabInventory" class="admin-tab-content">
+        <h3 style="margin-bottom:0.6rem;">Agregar / Actualizar Producto</h3>
+        <div class="form-grid">
+          <input type="text" id="prodName" placeholder="Nombre del producto" />
+          <select id="prodCategory">
+            <option value="Estaciones de Energía">Estaciones de Energía</option>
+            <option value="Inversores">Inversores</option>
+            <option value="Gadgets">Gadgets</option>
+            <option value="Suministros de Oficina">Suministros de Oficina</option>
+          </select>
+          <input type="number" id="prodPrice" step="0.01" placeholder="Precio USD" />
+          <input type="number" id="prodCost" step="0.01" placeholder="Costo Proveedor USD" />
+          <input type="number" id="prodStock" placeholder="Stock disponible" />
+          <input type="text" id="prodSupplier" placeholder="Proveedor / Drop-link" />
+        </div>
+        <button type="button" class="primary" id="addProductBtn" style="margin-bottom:1.1rem;">Guardar Producto</button>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Categoría</th>
+                <th>Precio USD</th>
+                <th>Stock</th>
+                <th>Proveedor</th>
+              </tr>
+            </thead>
+            <tbody id="adminInventoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tabOrders" class="admin-tab-content" style="display:none;">
+        <h3 style="margin-bottom:0.6rem;">Órdenes Generadas para Proveedores</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Fecha</th>
+                <th>Ítems</th>
+                <th>Total USD</th>
+                <th>Total Bs</th>
+              </tr>
+            </thead>
+            <tbody id="adminOrdersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tabMetrics" class="admin-tab-content" style="display:none;">
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">Valor Inventario (USD)</div>
+            <div class="stat-val" id="statInvUsd">$0.00</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Margen Bruto Estimado</div>
+            <div class="stat-val" id="statMarginUsd">$0.00</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Pedidos Registrados</div>
+            <div class="stat-val" id="statOrdersCount">0</div>
+          </div>
+        </div>
+        <div class="form-grid">
+          <input type="url" id="sheetsWebhookUrl" placeholder="URL Webhook Google Sheets / Apps Script" />
+        </div>
+        <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+          <button type="button" class="primary" id="exportCsvBtn">Exportar CSV</button>
+          <button type="button" id="syncSheetsBtn">Sincronizar Google Sheets</button>
+        </div>
+        <p id="syncStatusMsg" style="margin-top:0.6rem;font-size:0.85rem;color:var(--ink-secondary);"></p>
+      </div>
+
+      <div id="tabBranding" class="admin-tab-content" style="display:none;">
+        <div class="form-grid">
+          <input type="text" id="cfgBrandName" placeholder="Nombre de la tienda" />
+          <input type="text" id="cfgCampaignTag" placeholder="Etiqueta de campaña" />
+          <input type="text" id="cfgHeroTitle" placeholder="Título principal" />
+          <input type="text" id="cfgHeroSubtitle" placeholder="Subtítulo" />
+        </div>
+        <button type="button" class="primary" id="saveBrandingBtn">Aplicar Marca</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "lillo_dropship_state_v1";
+
+    const defaultState = {
+      bcvRate: 52.40,
+      selectedCategory: "Todos",
+      searchQuery: "",
+      branding: {
+        brandName: "Lillo Dropship & Tech",
+        campaignTag: "Campaña Activa • Gadgets, Energía y Oficina",
+        heroTitle: "Energía portátil, gadgets y suministros de oficina",
+        heroSubtitle: "Precios transparentes en USD y bolívares sincronizados con la tasa BCV, gestión de inventario dropshipping y asesoría técnica inmediata."
+      },
+      sheetsWebhookUrl: "",
+      products: [
+        { id: 1, name: "Estación Portátil 512Wh LiFePO4", category: "Estaciones de Energía", price: 349.00, cost: 245.00, stock: 12, supplier: "EcoPower Hub", icon: "🔋", desc: "Salida AC 600W, USB-C PD 100W y carga rápida solar/red." },
+        { id: 2, name: "Inversor Onda Pura 1500W 12V", category: "Inversores", price: 185.00, cost: 128.00, stock: 18, supplier: "VoltDirect", icon: "⚡", desc: "Protección contra sobrecarga y bajo voltaje para equipos sensibles." },
+        { id: 3, name: "Hub USB-C 9-en-1 4K + Gigabit", category: "Gadgets", price: 48.00, cost: 27.00, stock: 35, supplier: "TechBridge", icon: "🔌", desc: "HDMI 4K@60Hz, lector SD/TF, USB 3.2 y carga passthrough." },
+        { id: 4, name: "Lámpara LED Escritorio con Regulador", category: "Suministros de Oficina", price: 32.00, cost: 17.50, stock: 40, supplier: "WorkSpace Pro", icon: "💡", desc: "Temperatura de color ajustable y base con puerto de carga." },
+        { id: 5, name: "Mini UPS Router & ONT 12V/9V", category: "Estaciones de Energía", price: 54.00, cost: 31.00, stock: 24, supplier: "NetBackup", icon: "🛡️", desc: "Mantiene conectividad a internet activa ante fallos eléctricos." },
+        { id: 6, name: "Organizador Ergonómico y Base Laptop", category: "Suministros de Oficina", price: 39.00, cost: 21.00, stock: 22, supplier: "WorkSpace Pro", icon: "💻", desc: "Aluminio ventilado con elevación ergonómica y compartimentos." }
+      ],
+      cart: [],
+      orders: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(defaultState),
+          ...parsed,
+          branding: { ...defaultState.branding, ...(parsed.branding || {}) }
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function formatVes(usd) {
+      const ves = usd * (Number(state.bcvRate) || 1);
+      return "Bs. " + ves.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatUsd(val) {
+      return "$" + Number(val || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function renderBranding() {
+      document.getElementById("brandNameDisplay").textContent = state.branding.brandName;
+      document.getElementById("campaignTagDisplay").textContent = state.branding.campaignTag;
+      document.getElementById("heroTitleDisplay").textContent = state.branding.heroTitle;
+      document.getElementById("heroSubtitleDisplay").textContent = state.branding.heroSubtitle;
+      document.getElementById("bcvRateInput").value = state.bcvRate;
+
+      document.getElementById("cfgBrandName").value = state.branding.brandName;
+      document.getElementById("cfgCampaignTag").value = state.branding.campaignTag;
+      document.getElementById("cfgHeroTitle").value = state.branding.heroTitle;
+      document.getElementById("cfgHeroSubtitle").value = state.branding.heroSubtitle;
+      document.getElementById("sheetsWebhookUrl").value = state.sheetsWebhookUrl || "";
+    }
+
+    function renderCategories() {
+      const categories = ["Todos", "Estaciones de Energía", "Inversores", "Gadgets", "Suministros de Oficina"];
+      const container = document.getElementById("categoryPills");
+      container.innerHTML = "";
+      categories.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pill" + (state.selectedCategory === cat ? " active" : "");
+        btn.textContent = cat;
+        btn.onclick = () => filterCategory(cat);
+        container.appendChild(btn);
+      });
+    }
+
+    function filterCategory(cat) {
+      state.selectedCategory = cat;
+      saveState();
+      renderCategories();
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById("catalogGrid");
+      const q = (state.searchQuery || "").trim().toLowerCase();
+      const filtered = state.products.filter(p => {
+        const matchCat = state.selectedCategory === "Todos" || p.category === state.selectedCategory;
+        const matchText = !q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+
+      grid.innerHTML = "";
+      if (!filtered.length) {
+        grid.innerHTML = `<p style="color:var(--ink-secondary);">No se encontraron productos con ese filtro.</p>`;
+        return;
+      }
+
+      filtered.forEach(p => {
+        const card = document.createElement("article");
+        card.className = "product-card";
+        card.innerHTML = `
+          <div>
+            <div class="product-thumb">${p.icon || "📦"}</div>
+            <div class="product-cat" style="margin-top:0.75rem;">${p.category} • Stock: ${p.stock}</div>
+            <h3 class="product-name">${p.name}</h3>
+            <p class="product-desc">${p.desc}</p>
+          </div>
+          <div>
+            <div class="price-row">
+              <span class="price-usd">${formatUsd(p.price)}</span>
+              <span class="price-ves">${formatVes(p.price)}</span>
+            </div>
+            <div class="card-footer" style="margin-top:0.75rem;">
+              <button type="button" class="primary" onclick="addToCart(${p.id})" ${p.stock <= 0 ? "disabled" : ""}>
+                ${p.stock > 0 ? "Agregar" : "Agotado"}
+              </button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function addToCart(productId) {
+      const prod = state.products.find(p => p.id === productId);
+      if (!prod || prod.stock <= 0) return;
+      const existing = state.cart.find(item => item.id === productId);
+      if (existing) {
+        if (existing.qty < prod.stock) existing.qty += 1;
+      } else {
+        state.cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
+      }
+      saveState();
+      renderCart();
+      openDrawer("cartDrawer");
+    }
+
+    function updateCartQty(productId, delta) {
+      const idx = state.cart.findIndex(item => item.id === productId);
+      if (idx === -1) return;
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+      saveState();
+      renderCart();
+    }
+
+    function renderCart() {
+      const container = document.getElementById("cartItemsContainer");
+      const countEl = document.getElementById("cartCount");
+      const totalQty = state.cart.reduce((acc, i) => acc + i.qty, 0);
+      countEl.textContent = totalQty;
+
+      if (!state.cart.length) {
+        container.innerHTML = `<p style="color:var(--ink-secondary);padding:1rem 0;">El carrito está vacío.</p>`;
+        document.getElementById("cartTotalUsd").textContent = formatUsd(0);
+        document.getElementById("cartTotalVes").textContent = formatVes(0);
+        return;
+      }
+
+      container.innerHTML = "";
+      let totalUsd = 0;
+      state.cart.forEach(item => {
+        totalUsd += item.price * item.qty;
+        const row = document.createElement("div");
+        row.className = "cart-item";
+        row.innerHTML = `
+          <div>
+            <div style="font-weight:600;font-size:0.9rem;">${item.name}</div>
+            <div style="font-size:0.8rem;color:var(--ink-secondary);">${formatUsd(item.price)} c/u</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.4rem;">
+            <button type="button" style="padding:0.2rem 0.5rem;" onclick="updateCartQty(${item.id}, -1)">-</button>
+            <span>${item.qty}</span>
+            <button type="button" style="padding:0.2rem 0.5rem;" onclick="updateCartQty(${item.id}, 1)">+</button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      document.getElementById("cartTotalUsd").textContent = formatUsd(totalUsd);
+      document.getElementById("cartTotalVes").textContent = formatVes(totalUsd);
+    }
+
+    function checkoutOrder() {
+      if (!state.cart.length) return;
+      const totalUsd = state.cart.reduce((acc, i) => acc + i.price * i.qty, 0);
+      const itemCount = state.cart.reduce((acc, i) => acc + i.qty, 0);
+
+      state.cart.forEach(item => {
+        const prod = state.products.find(p => p.id === item.id);
+        if (prod) prod.stock = Math.max(0, prod.stock - item.qty);
+      });
+
+      const order = {
+        id: "ORD-" + Date.now().toString().slice(-5),
+        date: new Date().toLocaleDateString("es-VE"),
+        items: itemCount,
+        totalUsd,
+        totalVes: formatVes(totalUsd)
+      };
+
+      state.orders.unshift(order);
+      state.cart = [];
+      saveState();
+      renderCatalog();
+      renderCart();
+      renderAdmin();
+      closeDrawer("cartDrawer");
+      alert(`Pedido ${order.id} registrado (${formatUsd(totalUsd)} / ${order.totalVes}).`);
+    }
+
+    function renderAdmin() {
+      const invBody = document.getElementById("adminInventoryBody");
+      invBody.innerHTML = "";
+      state.products.forEach(p => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${p.name}</td>
+          <td>${p.category}</td>
+          <td>${formatUsd(p.price)}</td>
+          <td>${p.stock}</td>
+          <td>${p.supplier}</td>
+        `;
+        invBody.appendChild(tr);
+      });
+
+      const ordBody = document.getElementById("adminOrdersBody");
+      ordBody.innerHTML = "";
+      state.orders.forEach(o => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${o.id}</td>
+          <td>${o.date}</td>
+          <td>${o.items}</td>
+          <td>${formatUsd(o.totalUsd)}</td>
+          <td>${o.totalVes}</td>
+        `;
+        ordBody.appendChild(tr);
+      });
+
+      const invUsd = state.products.reduce((s, p) => s + p.price * p.stock, 0);
+      const marginUsd = state.products.reduce((s, p) => s + (p.price - p.cost) * p.stock, 0);
+      document.getElementById("statInvUsd").textContent = formatUsd(invUsd);
+      document.getElementById("statMarginUsd").textContent = formatUsd(marginUsd);
+      document.getElementById("statOrdersCount").textContent = state.orders.length;
+    }
+
+    function exportCsv() {
+      const headers = ["ID", "Nombre", "Categoria", "Precio_USD", "Costo_USD", "Stock", "Proveedor"];
+      const rows = state.products.map(p => [p.id, `"${p.name}"`, `"${p.category}"`, p.price, p.cost, p.stock, `"${p.supplier}"`].join(","));
+      const csv = [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "inventario_dropshipping.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function syncGoogleSheets() {
+      const urlInput = document.getElementById("sheetsWebhookUrl").value.trim();
+      state.sheetsWebhookUrl = urlInput;
+      saveState();
+      const statusEl = document.getElementById("syncStatusMsg");
+
+      if (!urlInput) {
+        statusEl.textContent = "Ingresa la URL de tu webhook de Google Sheets / Apps Script para enviar los datos.";
+        return;
+      }
+
+      try {
+        await fetch(urlInput, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            timestamp: new Date().toISOString(),
+            bcvRate: state.bcvRate,
+            products: state.products,
+            orders: state.orders
+          })
+        });
+        statusEl.textContent = "Paquete enviado al webhook de Google Sheets (" + new Date().toLocaleTimeString() + ").";
+      } catch (err) {
+        statusEl.textContent = "Error al contactar el endpoint: " + err.message;
+      }
+    }
+
+    function appendChatMessage(text, sender) {
+      const box = document.getElementById("chatBox");
+      const div = document.createElement("div");
+      div.className = "msg " + sender;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function replyAdvisor(prompt) {
+      const q = prompt.toLowerCase();
+      if (q.includes("router") || q.includes("internet") || q.includes("4 horas") || q.includes("respaldo")) {
+        return "Para mantener el router y equipos de oficina activos durante cortes, te recomiendo el Mini UPS Router & ONT ($54.00) o la Estación Portátil 512Wh LiFePO4 ($349.00) si deseas mayor autonomía y enchufes AC.";
+      }
+      if (q.includes("inversor") || q.includes("1500") || q.includes("onda pura")) {
+        return "El Inversor Onda Pura 1500W 12V ($185.00) es ideal para cargas sensibles y continuidad estable conectada a banco de baterías de 12V.";
+      }
+      if (q.includes("oficina") || q.includes("escritorio") || q.includes("laptop")) {
+        return "En suministros de oficina contamos con la Lámpara LED con Regulador ($32.00) y el Organizador/Base para Laptop ($39.00) para mejorar ergonomía e iluminación.";
+      }
+      return `Tenemos opciones en Estaciones de Energía, Inversores, Gadgets y Suministros de Oficina con tasa activa de Bs. ${state.bcvRate}/$. ¿Qué equipo o consumo buscas cubrir?`;
+    }
+
+    function drawPromoCanvas() {
+      const canvas = document.getElementById("promoCanvas");
+      const ctx = canvas.getContext("2d");
+      const headline = document.getElementById("promoHeadline").value || "Promoción Especial";
+      const subline = document.getElementById("promoSubline").value || state.branding.campaignTag;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, "#fffdf9");
+      grad.addColorStop(1, "#f5e2d3");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = "rgba(24, 24, 27, 0.12)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(18, 18, canvas.width - 36, canvas.height - 36);
+
+      ctx.fillStyle = "#18181b";
+      ctx.font = "bold 16px sans-serif";
+      ctx.fillText(state.branding.brandName.toUpperCase(), 42, 62);
+
+      ctx.font = "bold 28px sans-serif";
+      ctx.fillText(headline.slice(0, 44), 42, 135);
+
+      ctx.fillStyle = "#52525b";
+      ctx.font = "18px sans-serif";
+      ctx.fillText(subline.slice(0, 56), 42, 182);
+
+      ctx.fillStyle = "#18181b";
+      ctx.font = "bold 15px sans-serif";
+      ctx.fillText(`Tasa BCV Referencial: Bs. ${Number(state.bcvRate).toFixed(2)} / USD`, 42, 265);
+    }
+
+    function openDrawer(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeDrawer(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+      if (id === "adminModal") renderAdmin();
+      if (id === "editorModal") drawPromoCanvas();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    document.getElementById("bcvRateInput").addEventListener("change", e => {
+      const val = parseFloat(e.target.value);
+      if (val > 0) {
+        state.bcvRate = val;
+        saveState();
+        renderCatalog();
+        renderCart();
+        renderAdmin();
+      }
+    });
+
+    document.getElementById("syncBcvBtn").addEventListener("click", () => {
+      const val = parseFloat(document.getElementById("bcvRateInput").value);
+      if (val > 0) {
+        state.bcvRate = val;
+        saveState();
+        renderCatalog();
+        renderCart();
+        renderAdmin();
+        alert("Tasa BCV actualizada a Bs. " + val.toFixed(2));
+      }
+    });
+
+    document.getElementById("searchInput").addEventListener("input", e => {
+      state.searchQuery = e.target.value;
+      saveState();
+      renderCatalog();
+    });
+
+    document.getElementById("openCartBtn").addEventListener("click", () => openDrawer("cartDrawer"));
+    document.getElementById("openAdvisorBtn").addEventListener("click", () => openModal("advisorModal"));
+    document.getElementById("openAdminBtn").addEventListener("click", () => openModal("adminModal"));
+    document.getElementById("checkoutBtn").addEventListener("click", checkoutOrder);
+    document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+    document.getElementById("syncSheetsBtn").addEventListener("click", syncGoogleSheets);
+
+    document.getElementById("sendChatBtn").addEventListener("click", () => {
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+      appendChatMessage(text, "user");
+      input.value = "";
+      setTimeout(() => appendChatMessage(replyAdvisor(text), "bot"), 180);
+    });
+
+    document.getElementById("chatInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") document.getElementById("sendChatBtn").click();
+    });
+
+    document.getElementById("renderCanvasBtn").addEventListener("click", drawPromoCanvas);
+    document.getElementById("downloadCanvasBtn").addEventListener("click", () => {
+      drawPromoCanvas();
+      const link = document.createElement("a");
+      link.download = "promocion_tienda.png";
+      link.href = document.getElementById("promoCanvas").toDataURL("image/png");
+      link.click();
+    });
+
+    document.querySelectorAll(".admin-tabs .pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".admin-tabs .pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const targetId = btn.dataset.tab;
+        document.querySelectorAll(".admin-tab-content").forEach(tab => {
+          tab.style.display = tab.id === targetId ? "block" : "none";
+        });
+      });
+    });
+
+    document.getElementById("addProductBtn").addEventListener("click", () => {
+      const name = document.getElementById("prodName").value.trim();
+      const category = document.getElementById("prodCategory").value;
+      const price = parseFloat(document.getElementById("prodPrice").value);
+      const cost = parseFloat(document.getElementById("prodCost").value) || 0;
+      const stock = parseInt(document.getElementById("prodStock").value, 10) || 0;
+      const supplier = document.getElementById("prodSupplier").value.trim() || "Proveedor General";
+
+      if (!name || !price || price <= 0) {
+        alert("Completa al menos el nombre y un precio válido en USD.");
+        return;
+      }
+
+      const iconMap = {
+        "Estaciones de Energía": "🔋",
+        "Inversores": "⚡",
+        "Gadgets": "🔌",
+        "Suministros de Oficina": "💡"
+      };
+
+      state.products.push({
+        id: Date.now(),
+        name,
+        category,
+        price,
+        cost,
+        stock,
+        supplier,
+        icon: iconMap[category] || "📦",
+        desc: `Producto de ${category} suministrado por ${supplier}.`
+      });
+
+      saveState();
+      renderCatalog();
+      renderAdmin();
+      document.getElementById("prodName").value = "";
+      document.getElementById("prodPrice").value = "";
+      document.getElementById("prodCost").value = "";
+      document.getElementById("prodStock").value = "";
+      document.getElementById("prodSupplier").value = "";
+    });
+
+    document.getElementById("saveBrandingBtn").addEventListener("click", () => {
+      state.branding.brandName = document.getElementById("cfgBrandName").value.trim() || defaultState.branding.brandName;
+      state.branding.campaignTag = document.getElementById("cfgCampaignTag").value.trim() || defaultState.branding.campaignTag;
+      state.branding.heroTitle = document.getElementById("cfgHeroTitle").value.trim() || defaultState.branding.heroTitle;
+      state.branding.heroSubtitle = document.getElementById("cfgHeroSubtitle").value.trim() || defaultState.branding.heroSubtitle;
+      saveState();
+      renderBranding();
+      drawPromoCanvas();
+      alert("Marca y campaña actualizadas.");
+    });
+
+    renderBranding();
+    renderCategories();
+    renderCatalog();
+    renderCart();
+    renderAdmin();
+  </script>
+</body>
+</html>
