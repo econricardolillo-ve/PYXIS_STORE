@@ -12,9 +12,9 @@
       --bg-accent: #e6b89c;
       --ink-primary: #18181b;
       --ink-secondary: #52525b;
-      --border-subtle: rgba(24, 24, 27, 0.08);
-      --glass-bg: rgba(255, 253, 249, 0.84);
-      --shadow-neu: 8px 8px 18px rgba(24, 24, 27, 0.06), -6px -6px 14px rgba(255, 255, 255, 0.9);
+      --border-subtle: rgba(24, 24, 27, 0.09);
+      --glass-bg: rgba(255, 253, 249, 0.86);
+      --shadow-neu: 7px 7px 16px rgba(24, 24, 27, 0.06), -6px -6px 14px rgba(255, 255, 255, 0.92);
       --radius-md: 16px;
       --radius-lg: 24px;
     }
@@ -72,7 +72,7 @@
       display: grid;
       place-items: center;
       font-weight: 700;
-      font-size: 1rem;
+      font-size: 0.98rem;
       color: var(--ink-primary);
       box-shadow: var(--shadow-neu);
     }
@@ -122,14 +122,19 @@
       background: var(--bg-surface);
       color: var(--ink-primary);
       box-shadow: var(--shadow-neu);
-      transition: transform 0.15s ease, background-color 0.15s ease;
+      transition: transform 0.14s ease, background-color 0.14s ease;
       min-height: 38px;
       touch-action: manipulation;
     }
 
-    button:hover {
+    button:hover:not(:disabled) {
       transform: translateY(-1px);
       background: var(--bg-accent-soft);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
     button.primary {
@@ -138,8 +143,14 @@
       border-color: transparent;
     }
 
-    button.primary:hover {
+    button.primary:hover:not(:disabled) {
       background: #2e2e34;
+    }
+
+    button.danger {
+      background: #fef2f2;
+      color: #991b1b;
+      border-color: rgba(153, 27, 27, 0.2);
     }
 
     .hero-banner {
@@ -169,8 +180,34 @@
 
     .hero-card p {
       color: var(--ink-secondary);
-      max-width: 640px;
+      max-width: 660px;
       font-size: clamp(0.88rem, 1.5vw, 0.96rem);
+    }
+
+    .value-strip {
+      max-width: 1200px;
+      margin: 1rem auto 0;
+      padding: 0 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+      gap: 0.75rem;
+    }
+
+    .value-chip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 0.7rem 0.9rem;
+      box-shadow: var(--shadow-neu);
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+    }
+
+    .value-chip strong {
+      display: block;
+      color: var(--ink-primary);
+      font-size: 0.88rem;
+      margin-bottom: 0.1rem;
     }
 
     .controls-bar {
@@ -220,7 +257,7 @@
       margin: 1.25rem auto 2.5rem;
       padding: 0 1.25rem;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
       gap: 1.15rem;
     }
 
@@ -237,7 +274,7 @@
     }
 
     .product-thumb {
-      height: 128px;
+      height: 124px;
       border-radius: 12px;
       background: var(--bg-accent-soft);
       display: grid;
@@ -263,6 +300,7 @@
     .product-desc {
       font-size: 0.84rem;
       color: var(--ink-secondary);
+      margin-top: 0.25rem;
     }
 
     .price-row {
@@ -283,6 +321,12 @@
       font-size: 0.82rem;
       color: var(--ink-secondary);
       font-weight: 600;
+    }
+
+    .installment-note {
+      font-size: 0.76rem;
+      color: var(--ink-secondary);
+      margin-top: 0.25rem;
     }
 
     .card-footer {
@@ -343,7 +387,7 @@
 
     .drawer {
       width: 100%;
-      max-width: 430px;
+      max-width: 440px;
       background: var(--bg-surface);
       height: 100%;
       padding: 1.25rem;
@@ -373,7 +417,7 @@
 
     .modal-panel {
       width: 100%;
-      max-width: 860px;
+      max-width: 880px;
       max-height: 92dvh;
       overflow-y: auto;
       background: var(--bg-surface);
@@ -434,7 +478,7 @@
 
     table {
       width: 100%;
-      min-width: 480px;
+      min-width: 520px;
       border-collapse: collapse;
       font-size: 0.84rem;
     }
@@ -518,12 +562,31 @@
     }
 
     .auth-box {
-      max-width: 400px;
+      max-width: 420px;
       margin: 0.5rem auto;
       background: var(--bg-base);
       border: 1px solid var(--border-subtle);
       border-radius: 16px;
       padding: 1.25rem;
+    }
+
+    .status-toast {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      z-index: 90;
+      background: var(--ink-primary);
+      color: var(--bg-surface);
+      padding: 0.65rem 1rem;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      box-shadow: 0 10px 25px rgba(24, 24, 27, 0.22);
+      display: none;
+      max-width: min(90vw, 360px);
+    }
+
+    .status-toast.show {
+      display: block;
     }
 
     @media (max-width: 640px) {
@@ -532,6 +595,7 @@
       }
 
       .hero-banner,
+      .value-strip,
       .controls-bar,
       .catalog-grid,
       footer.store-footer {
@@ -581,12 +645,27 @@
     <div class="hero-card">
       <div>
         <h1 id="heroTitleDisplay">Energía portátil, gadgets y suministros de oficina</h1>
-        <p id="heroSubtitleDisplay">Precios transparentes en USD y bolívares referenciados a la tasa BCV, catálogo curado y asesoría técnica inmediata.</p>
+        <p id="heroSubtitleDisplay">Precios transparentes en USD y bolívares referenciados a la tasa BCV, información técnica clara y asesoría para elegir bien.</p>
       </div>
       <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
         <button type="button" class="primary" onclick="filterCategory('Estaciones de Energía')">Ver Estaciones</button>
-        <button type="button" onclick="document.getElementById('searchInput').focus()">Buscar Producto</button>
+        <button type="button" id="focusSearchBtn">Buscar Producto</button>
       </div>
+    </div>
+  </section>
+
+  <section class="value-strip" aria-label="Información al cliente">
+    <div class="value-chip">
+      <strong>Doble Referencia BCV</strong>
+      <span>Visualiza cada equipo en USD y bolívares al instante.</span>
+    </div>
+    <div class="value-chip">
+      <strong>Guía de Compatibilidad</strong>
+      <span>Consulta autonomía y uso recomendado antes de comprar.</span>
+    </div>
+    <div class="value-chip">
+      <strong>Pedido Directo y Claro</strong>
+      <span>Resumen transparente de cantidades y montos en tu carrito.</span>
     </div>
   </section>
 
@@ -601,6 +680,17 @@
     <span id="footerBrandText">Lillo Dropship &amp; Tech • Atención y respaldo para hogar y oficina</span>
     <button type="button" class="staff-trigger" id="openAdminBtn">Acceso Gestión</button>
   </footer>
+
+  <!-- Product Detail Modal (Customer View) -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal-panel" style="max-width:520px;">
+      <div class="modal-header">
+        <h2 id="detailTitle">Detalle del Producto</h2>
+        <button type="button" onclick="closeModal('detailModal')">Cerrar</button>
+      </div>
+      <div id="detailBody"></div>
+    </div>
+  </div>
 
   <!-- Cart Drawer (Customer Purchase Flow) -->
   <div class="drawer-backdrop" id="cartDrawer">
@@ -675,14 +765,14 @@
         <div id="tabInventory" class="admin-tab-content">
           <div class="form-grid">
             <div>
-              <label style="display:block;font-size:0.78rem;color:var(--ink-secondary);margin-bottom:0.25rem;">Tasa BCV activa (Bs/$)</label>
+              <label for="bcvRateInput" style="display:block;font-size:0.78rem;color:var(--ink-secondary);margin-bottom:0.25rem;">Tasa BCV activa (Bs/$)</label>
               <div style="display:flex;gap:0.45rem;">
                 <input type="number" id="bcvRateInput" step="0.01" min="1" value="52.40" />
                 <button type="button" id="syncBcvBtn">Aplicar</button>
               </div>
             </div>
             <div>
-              <label style="display:block;font-size:0.78rem;color:var(--ink-secondary);margin-bottom:0.25rem;">Cambiar clave de acceso</label>
+              <label for="newAdminPinInput" style="display:block;font-size:0.78rem;color:var(--ink-secondary);margin-bottom:0.25rem;">Cambiar clave de acceso</label>
               <div style="display:flex;gap:0.45rem;">
                 <input type="password" id="newAdminPinInput" placeholder="Nueva clave" />
                 <button type="button" id="savePinBtn">Guardar</button>
@@ -704,6 +794,9 @@
             <input type="number" id="prodStock" placeholder="Stock disponible" />
             <input type="text" id="prodSupplier" placeholder="Proveedor / Drop-link" />
           </div>
+          <div style="margin-bottom:0.95rem;">
+            <input type="text" id="prodDesc" class="search-input" style="width:100%;max-width:none;" placeholder="Descripción visible para el cliente (opcional)" />
+          </div>
           <button type="button" class="primary" id="addProductBtn" style="margin-bottom:1.1rem;">Guardar Producto</button>
 
           <div class="table-wrap">
@@ -715,6 +808,7 @@
                   <th>Precio USD</th>
                   <th>Stock</th>
                   <th>Proveedor</th>
+                  <th>Acción</th>
                 </tr>
               </thead>
               <tbody id="adminInventoryBody"></tbody>
@@ -777,7 +871,7 @@
           <div style="border-top:1px solid var(--border-subtle);padding-top:1rem;">
             <h3 style="margin-bottom:0.6rem;">Generador de Gráfico Promocional (Canvas)</h3>
             <div class="form-grid">
-              <input type="text" id="promoHeadline" value="Liquidación de Verano y Respaldo Eléctrico" placeholder="Titular promocional" />
+              <input type="text" id="promoHeadline" value="Respaldo Eléctrico y Equipamiento" placeholder="Titular promocional" />
               <input type="text" id="promoSubline" value="Estaciones portátiles • Inversores • Oficina" placeholder="Subtítulo" />
             </div>
             <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
@@ -791,569 +885,864 @@
     </div>
   </div>
 
+  <div class="status-toast" id="statusToast" role="status" aria-live="polite"></div>
+
   <script>
-    const STORAGE_KEY = "lillo_dropship_state_v1";
+    (function () {
+      "use strict";
 
-    const defaultState = {
-      adminPin: "2026",
-      bcvRate: 52.40,
-      selectedCategory: "Todos",
-      searchQuery: "",
-      branding: {
-        brandName: "Lillo Dropship & Tech",
-        campaignTag: "Campaña Activa • Gadgets, Energía y Oficina",
-        heroTitle: "Energía portátil, gadgets y suministros de oficina",
-        heroSubtitle: "Precios transparentes en USD y bolívares referenciados a la tasa BCV, catálogo curado y asesoría técnica inmediata."
-      },
-      sheetsWebhookUrl: "",
-      products: [
-        { id: 1, name: "Estación Portátil 512Wh LiFePO4", category: "Estaciones de Energía", price: 349.00, cost: 245.00, stock: 12, supplier: "EcoPower Hub", icon: "🔋", desc: "Salida AC 600W, USB-C PD 100W y carga rápida solar/red." },
-        { id: 2, name: "Inversor Onda Pura 1500W 12V", category: "Inversores", price: 185.00, cost: 128.00, stock: 18, supplier: "VoltDirect", icon: "⚡", desc: "Protección contra sobrecarga y bajo voltaje para equipos sensibles." },
-        { id: 3, name: "Hub USB-C 9-en-1 4K + Gigabit", category: "Gadgets", price: 48.00, cost: 27.00, stock: 35, supplier: "TechBridge", icon: "🔌", desc: "HDMI 4K@60Hz, lector SD/TF, USB 3.2 y carga passthrough." },
-        { id: 4, name: "Lámpara LED Escritorio con Regulador", category: "Suministros de Oficina", price: 32.00, cost: 17.50, stock: 40, supplier: "WorkSpace Pro", icon: "💡", desc: "Temperatura de color ajustable y base con puerto de carga." },
-        { id: 5, name: "Mini UPS Router & ONT 12V/9V", category: "Estaciones de Energía", price: 54.00, cost: 31.00, stock: 24, supplier: "NetBackup", icon: "🛡️", desc: "Mantiene conectividad a internet activa ante fallos eléctricos." },
-        { id: 6, name: "Organizador Ergonómico y Base Laptop", category: "Suministros de Oficina", price: 39.00, cost: 21.00, stock: 22, supplier: "WorkSpace Pro", icon: "💻", desc: "Aluminio ventilado con elevación ergonómica y compartimentos." }
-      ],
-      cart: [],
-      orders: []
-    };
+      const STORAGE_KEY = "lillo_dropship_state_v2";
 
-    let adminUnlocked = false;
+      const defaultState = {
+        adminPin: "2026",
+        bcvRate: 52.40,
+        selectedCategory: "Todos",
+        searchQuery: "",
+        branding: {
+          brandName: "Lillo Dropship & Tech",
+          campaignTag: "Campaña Activa • Gadgets, Energía y Oficina",
+          heroTitle: "Energía portátil, gadgets y suministros de oficina",
+          heroSubtitle: "Precios transparentes en USD y bolívares referenciados a la tasa BCV, información técnica clara y asesoría para elegir bien."
+        },
+        sheetsWebhookUrl: "",
+        products: [
+          {
+            id: 1,
+            name: "Estación Portátil 512Wh LiFePO4",
+            category: "Estaciones de Energía",
+            price: 349.00,
+            cost: 245.00,
+            stock: 12,
+            supplier: "EcoPower Hub",
+            icon: "🔋",
+            desc: "Salida AC 600W, USB-C PD 100W y carga rápida solar/red."
+          },
+          {
+            id: 2,
+            name: "Inversor Onda Pura 1500W 12V",
+            category: "Inversores",
+            price: 185.00,
+            cost: 128.00,
+            stock: 18,
+            supplier: "VoltDirect",
+            icon: "⚡",
+            desc: "Protección contra sobrecarga y bajo voltaje para equipos sensibles."
+          },
+          {
+            id: 3,
+            name: "Hub USB-C 9-en-1 4K + Gigabit",
+            category: "Gadgets",
+            price: 48.00,
+            cost: 27.00,
+            stock: 35,
+            supplier: "TechBridge",
+            icon: "🔌",
+            desc: "HDMI 4K@60Hz, lector SD/TF, USB 3.2 y carga passthrough."
+          },
+          {
+            id: 4,
+            name: "Lámpara LED Escritorio con Regulador",
+            category: "Suministros de Oficina",
+            price: 32.00,
+            cost: 17.50,
+            stock: 40,
+            supplier: "WorkSpace Pro",
+            icon: "💡",
+            desc: "Temperatura de color ajustable y base con puerto de carga."
+          },
+          {
+            id: 5,
+            name: "Mini UPS Router & ONT 12V/9V",
+            category: "Estaciones de Energía",
+            price: 54.00,
+            cost: 31.00,
+            stock: 24,
+            supplier: "NetBackup",
+            icon: "🛡️",
+            desc: "Mantiene conectividad a internet activa ante fallos eléctricos."
+          },
+          {
+            id: 6,
+            name: "Organizador Ergonómico y Base Laptop",
+            category: "Suministros de Oficina",
+            price: 39.00,
+            cost: 21.00,
+            stock: 22,
+            supplier: "WorkSpace Pro",
+            icon: "💻",
+            desc: "Aluminio ventilado con elevación ergonómica y compartimentos."
+          }
+        ],
+        cart: [],
+        orders: []
+      };
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(defaultState);
-        const parsed = JSON.parse(raw);
+      let adminUnlocked = false;
+      let toastTimer = null;
+
+      function cloneDefaultState() {
         return {
-          ...structuredClone(defaultState),
-          ...parsed,
-          adminPin: parsed.adminPin || defaultState.adminPin,
-          branding: { ...defaultState.branding, ...(parsed.branding || {}) }
+          adminPin: defaultState.adminPin,
+          bcvRate: defaultState.bcvRate,
+          selectedCategory: defaultState.selectedCategory,
+          searchQuery: defaultState.searchQuery,
+          branding: {
+            brandName: defaultState.branding.brandName,
+            campaignTag: defaultState.branding.campaignTag,
+            heroTitle: defaultState.branding.heroTitle,
+            heroSubtitle: defaultState.branding.heroSubtitle
+          },
+          sheetsWebhookUrl: defaultState.sheetsWebhookUrl,
+          products: defaultState.products.map(function (p) {
+            return {
+              id: p.id,
+              name: p.name,
+              category: p.category,
+              price: p.price,
+              cost: p.cost,
+              stock: p.stock,
+              supplier: p.supplier,
+              icon: p.icon,
+              desc: p.desc
+            };
+          }),
+          cart: [],
+          orders: []
         };
-      } catch {
-        return structuredClone(defaultState);
       }
-    }
 
-    let state = loadState();
+      function loadState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return cloneDefaultState();
+          const parsed = JSON.parse(raw);
+          const base = cloneDefaultState();
+          return {
+            adminPin: typeof parsed.adminPin === "string" && parsed.adminPin.trim() ? parsed.adminPin : base.adminPin,
+            bcvRate: Number(parsed.bcvRate) > 0 ? Number(parsed.bcvRate) : base.bcvRate,
+            selectedCategory: typeof parsed.selectedCategory === "string" ? parsed.selectedCategory : base.selectedCategory,
+            searchQuery: typeof parsed.searchQuery === "string" ? parsed.searchQuery : base.searchQuery,
+            branding: {
+              brandName: parsed.branding && parsed.branding.brandName ? String(parsed.branding.brandName) : base.branding.brandName,
+              campaignTag: parsed.branding && parsed.branding.campaignTag ? String(parsed.branding.campaignTag) : base.branding.campaignTag,
+              heroTitle: parsed.branding && parsed.branding.heroTitle ? String(parsed.branding.heroTitle) : base.branding.heroTitle,
+              heroSubtitle: parsed.branding && parsed.branding.heroSubtitle ? String(parsed.branding.heroSubtitle) : base.branding.heroSubtitle
+            },
+            sheetsWebhookUrl: typeof parsed.sheetsWebhookUrl === "string" ? parsed.sheetsWebhookUrl : "",
+            products: Array.isArray(parsed.products) && parsed.products.length ? parsed.products : base.products,
+            cart: Array.isArray(parsed.cart) ? parsed.cart : [],
+            orders: Array.isArray(parsed.orders) ? parsed.orders : []
+          };
+        } catch (_err) {
+          return cloneDefaultState();
+        }
+      }
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
+      let state = loadState();
 
-    function formatVes(usd) {
-      const ves = usd * (Number(state.bcvRate) || 1);
-      return "Bs. " + ves.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_err) {
+          // Ignore storage quota errors in restricted modes
+        }
+      }
 
-    function formatUsd(val) {
-      return "$" + Number(val || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
+      function showToast(message) {
+        const el = document.getElementById("statusToast");
+        if (!el) return;
+        el.textContent = message;
+        el.classList.add("show");
+        if (toastTimer) window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(function () {
+          el.classList.remove("show");
+        }, 2800);
+      }
 
-    function syncAdminGateUI() {
-      const gate = document.getElementById("adminLoginGate");
-      const workspace = document.getElementById("adminWorkspace");
-      const lockBtn = document.getElementById("lockAdminBtn");
-      if (adminUnlocked) {
-        gate.style.display = "none";
-        workspace.style.display = "block";
-        lockBtn.style.display = "inline-block";
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function getInitials(name) {
+        const parts = String(name || "RL").trim().split(/\s+/);
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+      }
+
+      function formatVes(usd) {
+        const rate = Number(state.bcvRate) > 0 ? Number(state.bcvRate) : 1;
+        const ves = Number(usd || 0) * rate;
+        return "Bs. " + ves.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function formatUsd(val) {
+        return "$" + Number(val || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function syncAdminGateUI() {
+        const gate = document.getElementById("adminLoginGate");
+        const workspace = document.getElementById("adminWorkspace");
+        const lockBtn = document.getElementById("lockAdminBtn");
+        if (adminUnlocked) {
+          gate.style.display = "none";
+          workspace.style.display = "block";
+          lockBtn.style.display = "inline-block";
+          renderAdmin();
+          drawPromoCanvas();
+        } else {
+          gate.style.display = "block";
+          workspace.style.display = "none";
+          lockBtn.style.display = "none";
+        }
+      }
+
+      function renderBranding() {
+        const rateNum = Number(state.bcvRate) > 0 ? Number(state.bcvRate) : 1;
+        document.getElementById("brandMark").textContent = getInitials(state.branding.brandName);
+        document.getElementById("brandNameDisplay").textContent = state.branding.brandName;
+        document.getElementById("campaignTagDisplay").textContent = state.branding.campaignTag;
+        document.getElementById("heroTitleDisplay").textContent = state.branding.heroTitle;
+        document.getElementById("heroSubtitleDisplay").textContent = state.branding.heroSubtitle;
+        document.getElementById("bcvRateDisplay").textContent =
+          "Bs. " + rateNum.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " / $";
+        document.getElementById("footerBrandText").textContent =
+          state.branding.brandName + " • Atención y respaldo para hogar y oficina";
+
+        document.getElementById("bcvRateInput").value = rateNum;
+        document.getElementById("cfgBrandName").value = state.branding.brandName;
+        document.getElementById("cfgCampaignTag").value = state.branding.campaignTag;
+        document.getElementById("cfgHeroTitle").value = state.branding.heroTitle;
+        document.getElementById("cfgHeroSubtitle").value = state.branding.heroSubtitle;
+        document.getElementById("sheetsWebhookUrl").value = state.sheetsWebhookUrl || "";
+      }
+
+      function renderCategories() {
+        const categories = ["Todos", "Estaciones de Energía", "Inversores", "Gadgets", "Suministros de Oficina"];
+        const container = document.getElementById("categoryPills");
+        container.innerHTML = "";
+        categories.forEach(function (cat) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "pill" + (state.selectedCategory === cat ? " active" : "");
+          btn.textContent = cat;
+          btn.addEventListener("click", function () {
+            filterCategory(cat);
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function filterCategory(cat) {
+        state.selectedCategory = cat;
+        saveState();
+        renderCategories();
+        renderCatalog();
+      }
+      window.filterCategory = filterCategory;
+
+      function renderCatalog() {
+        const grid = document.getElementById("catalogGrid");
+        const q = (state.searchQuery || "").trim().toLowerCase();
+        const filtered = state.products.filter(function (p) {
+          const matchCat = state.selectedCategory === "Todos" || p.category === state.selectedCategory;
+          const matchText =
+            !q ||
+            String(p.name || "").toLowerCase().includes(q) ||
+            String(p.desc || "").toLowerCase().includes(q) ||
+            String(p.category || "").toLowerCase().includes(q);
+          return matchCat && matchText;
+        });
+
+        grid.innerHTML = "";
+        if (!filtered.length) {
+          grid.innerHTML = '<p style="color:var(--ink-secondary);">No se encontraron productos con ese filtro.</p>';
+          return;
+        }
+
+        filtered.forEach(function (p) {
+          const stockNum = Number(p.stock) || 0;
+          const card = document.createElement("article");
+          card.className = "product-card";
+          card.innerHTML =
+            '<div>' +
+              '<div class="product-thumb">' + escapeHtml(p.icon || "📦") + '</div>' +
+              '<div class="product-cat" style="margin-top:0.75rem;">' + escapeHtml(p.category) + " • Disponibles: " + stockNum + '</div>' +
+              '<h3 class="product-name">' + escapeHtml(p.name) + '</h3>' +
+              '<p class="product-desc">' + escapeHtml(p.desc) + '</p>' +
+            '</div>' +
+            '<div>' +
+              '<div class="price-row">' +
+                '<span class="price-usd">' + formatUsd(p.price) + '</span>' +
+                '<span class="price-ves">' + formatVes(p.price) + '</span>' +
+              '</div>' +
+              '<div class="installment-note">Referencia en cuotas: 3 pagos de ' + formatUsd(Number(p.price || 0) / 3) + '</div>' +
+              '<div class="card-footer" style="margin-top:0.75rem;">' +
+                '<button type="button" data-detail-id="' + p.id + '">Detalles</button>' +
+                '<button type="button" class="primary" data-add-id="' + p.id + '" ' + (stockNum <= 0 ? "disabled" : "") + '>' +
+                  (stockNum > 0 ? "Agregar" : "Agotado") +
+                '</button>' +
+              '</div>' +
+            '</div>';
+
+          const detailBtn = card.querySelector("[data-detail-id]");
+          if (detailBtn) {
+            detailBtn.addEventListener("click", function () {
+              openProductDetail(p.id);
+            });
+          }
+
+          const addBtn = card.querySelector("[data-add-id]");
+          if (addBtn) {
+            addBtn.addEventListener("click", function () {
+              addToCart(p.id);
+            });
+          }
+
+          grid.appendChild(card);
+        });
+      }
+
+      function openProductDetail(productId) {
+        const prod = state.products.find(function (p) {
+          return p.id === productId;
+        });
+        if (!prod) return;
+        const stockNum = Number(prod.stock) || 0;
+        document.getElementById("detailTitle").textContent = prod.name;
+        document.getElementById("detailBody").innerHTML =
+          '<div class="product-thumb" style="margin-bottom:0.9rem;">' + escapeHtml(prod.icon || "📦") + '</div>' +
+          '<div class="product-cat">' + escapeHtml(prod.category) + " • Disponibles: " + stockNum + '</div>' +
+          '<p style="margin:0.6rem 0 1rem;color:var(--ink-secondary);font-size:0.92rem;">' + escapeHtml(prod.desc) + '</p>' +
+          '<div class="price-row" style="margin-bottom:1rem;">' +
+            '<span class="price-usd">' + formatUsd(prod.price) + '</span>' +
+            '<span class="price-ves">' + formatVes(prod.price) + '</span>' +
+          '</div>' +
+          '<button type="button" class="primary" style="width:100%;" id="detailAddBtn" ' + (stockNum <= 0 ? "disabled" : "") + '>' +
+            (stockNum > 0 ? "Agregar al Carrito" : "Producto Agotado") +
+          '</button>';
+
+        const btn = document.getElementById("detailAddBtn");
+        if (btn) {
+          btn.addEventListener("click", function () {
+            closeModal("detailModal");
+            addToCart(prod.id);
+          });
+        }
+        openModal("detailModal");
+      }
+
+      function addToCart(productId) {
+        const prod = state.products.find(function (p) {
+          return p.id === productId;
+        });
+        if (!prod || Number(prod.stock) <= 0) return;
+        const existing = state.cart.find(function (item) {
+          return item.id === productId;
+        });
+        if (existing) {
+          if (existing.qty < Number(prod.stock)) {
+            existing.qty += 1;
+          } else {
+            showToast("Alcanzaste el límite disponible de este artículo.");
+          }
+        } else {
+          state.cart.push({ id: prod.id, name: prod.name, price: Number(prod.price) || 0, qty: 1 });
+        }
+        saveState();
+        renderCart();
+        openDrawer("cartDrawer");
+      }
+
+      function updateCartQty(productId, delta) {
+        const idx = state.cart.findIndex(function (item) {
+          return item.id === productId;
+        });
+        if (idx === -1) return;
+        const prod = state.products.find(function (p) {
+          return p.id === productId;
+        });
+        const maxStock = prod ? Math.max(0, Number(prod.stock) || 0) : state.cart[idx].qty;
+        const nextQty = state.cart[idx].qty + delta;
+        if (delta > 0 && nextQty > maxStock) {
+          showToast("No hay más unidades disponibles.");
+          return;
+        }
+        state.cart[idx].qty = nextQty;
+        if (state.cart[idx].qty <= 0) {
+          state.cart.splice(idx, 1);
+        }
+        saveState();
+        renderCart();
+      }
+
+      function renderCart() {
+        const container = document.getElementById("cartItemsContainer");
+        const countEl = document.getElementById("cartCount");
+        const totalQty = state.cart.reduce(function (acc, i) {
+          return acc + (Number(i.qty) || 0);
+        }, 0);
+        countEl.textContent = totalQty;
+
+        if (!state.cart.length) {
+          container.innerHTML = '<p style="color:var(--ink-secondary);padding:1rem 0;">El carrito está vacío.</p>';
+          document.getElementById("cartTotalUsd").textContent = formatUsd(0);
+          document.getElementById("cartTotalVes").textContent = formatVes(0);
+          return;
+        }
+
+        container.innerHTML = "";
+        let totalUsd = 0;
+        state.cart.forEach(function (item) {
+          const lineTotal = (Number(item.price) || 0) * (Number(item.qty) || 0);
+          totalUsd += lineTotal;
+          const row = document.createElement("div");
+          row.className = "cart-item";
+          row.innerHTML =
+            '<div>' +
+              '<div style="font-weight:600;font-size:0.9rem;">' + escapeHtml(item.name) + '</div>' +
+              '<div style="font-size:0.8rem;color:var(--ink-secondary);">' + formatUsd(item.price) + " c/u</div>" +
+            '</div>' +
+            '<div style="display:flex;align-items:center;gap:0.4rem;">' +
+              '<button type="button" style="padding:0.2rem 0.5rem;" data-dec="' + item.id + '">-</button>' +
+              '<span>' + item.qty + '</span>' +
+              '<button type="button" style="padding:0.2rem 0.5rem;" data-inc="' + item.id + '">+</button>' +
+            '</div>';
+
+          row.querySelector("[data-dec]").addEventListener("click", function () {
+            updateCartQty(item.id, -1);
+          });
+          row.querySelector("[data-inc]").addEventListener("click", function () {
+            updateCartQty(item.id, 1);
+          });
+          container.appendChild(row);
+        });
+
+        document.getElementById("cartTotalUsd").textContent = formatUsd(totalUsd);
+        document.getElementById("cartTotalVes").textContent = formatVes(totalUsd);
+      }
+
+      function checkoutOrder() {
+        if (!state.cart.length) {
+          showToast("Agrega al menos un producto al carrito.");
+          return;
+        }
+        const totalUsd = state.cart.reduce(function (acc, i) {
+          return acc + (Number(i.price) || 0) * (Number(i.qty) || 0);
+        }, 0);
+        const itemCount = state.cart.reduce(function (acc, i) {
+          return acc + (Number(i.qty) || 0);
+        }, 0);
+
+        state.cart.forEach(function (item) {
+          const prod = state.products.find(function (p) {
+            return p.id === item.id;
+          });
+          if (prod) {
+            prod.stock = Math.max(0, (Number(prod.stock) || 0) - (Number(item.qty) || 0));
+          }
+        });
+
+        const order = {
+          id: "ORD-" + String(Date.now()).slice(-5),
+          date: new Date().toLocaleDateString("es-VE"),
+          items: itemCount,
+          totalUsd: totalUsd,
+          totalVes: formatVes(totalUsd)
+        };
+
+        state.orders.unshift(order);
+        state.cart = [];
+        saveState();
+        renderCatalog();
+        renderCart();
+        if (adminUnlocked) renderAdmin();
+        closeDrawer("cartDrawer");
+        showToast("Solicitud " + order.id + " registrada (" + formatUsd(totalUsd) + ").");
+      }
+
+      function deleteProduct(productId) {
+        state.products = state.products.filter(function (p) {
+          return p.id !== productId;
+        });
+        state.cart = state.cart.filter(function (item) {
+          return item.id !== productId;
+        });
+        saveState();
+        renderCatalog();
+        renderCart();
         renderAdmin();
-        drawPromoCanvas();
-      } else {
-        gate.style.display = "block";
-        workspace.style.display = "none";
-        lockBtn.style.display = "none";
+        showToast("Producto eliminado del inventario.");
       }
-    }
 
-    function renderBranding() {
-      const rateNum = Number(state.bcvRate) || 1;
-      document.getElementById("brandNameDisplay").textContent = state.branding.brandName;
-      document.getElementById("campaignTagDisplay").textContent = state.branding.campaignTag;
-      document.getElementById("heroTitleDisplay").textContent = state.branding.heroTitle;
-      document.getElementById("heroSubtitleDisplay").textContent = state.branding.heroSubtitle;
-      document.getElementById("bcvRateDisplay").textContent =
-        "Bs. " + rateNum.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " / $";
-      document.getElementById("footerBrandText").textContent =
-        `${state.branding.brandName} • Atención y respaldo para hogar y oficina`;
+      function renderAdmin() {
+        const invBody = document.getElementById("adminInventoryBody");
+        invBody.innerHTML = "";
+        state.products.forEach(function (p) {
+          const tr = document.createElement("tr");
+          tr.innerHTML =
+            '<td>' + escapeHtml(p.name) + '</td>' +
+            '<td>' + escapeHtml(p.category) + '</td>' +
+            '<td>' + formatUsd(p.price) + '</td>' +
+            '<td>' + (Number(p.stock) || 0) + '</td>' +
+            '<td>' + escapeHtml(p.supplier) + '</td>' +
+            '<td><button type="button" class="danger" style="padding:0.25rem 0.55rem;min-height:30px;font-size:0.78rem;" data-del="' + p.id + '">Quitar</button></td>';
 
-      document.getElementById("bcvRateInput").value = state.bcvRate;
-      document.getElementById("cfgBrandName").value = state.branding.brandName;
-      document.getElementById("cfgCampaignTag").value = state.branding.campaignTag;
-      document.getElementById("cfgHeroTitle").value = state.branding.heroTitle;
-      document.getElementById("cfgHeroSubtitle").value = state.branding.heroSubtitle;
-      document.getElementById("sheetsWebhookUrl").value = state.sheetsWebhookUrl || "";
-    }
+          tr.querySelector("[data-del]").addEventListener("click", function () {
+            deleteProduct(p.id);
+          });
+          invBody.appendChild(tr);
+        });
 
-    function renderCategories() {
-      const categories = ["Todos", "Estaciones de Energía", "Inversores", "Gadgets", "Suministros de Oficina"];
-      const container = document.getElementById("categoryPills");
-      container.innerHTML = "";
-      categories.forEach(cat => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "pill" + (state.selectedCategory === cat ? " active" : "");
-        btn.textContent = cat;
-        btn.onclick = () => filterCategory(cat);
-        container.appendChild(btn);
+        const ordBody = document.getElementById("adminOrdersBody");
+        ordBody.innerHTML = "";
+        if (!state.orders.length) {
+          ordBody.innerHTML = '<tr><td colspan="5" style="color:var(--ink-secondary);">Aún no hay pedidos registrados.</td></tr>';
+        } else {
+          state.orders.forEach(function (o) {
+            const tr = document.createElement("tr");
+            tr.innerHTML =
+              '<td>' + escapeHtml(o.id) + '</td>' +
+              '<td>' + escapeHtml(o.date) + '</td>' +
+              '<td>' + (Number(o.items) || 0) + '</td>' +
+              '<td>' + formatUsd(o.totalUsd) + '</td>' +
+              '<td>' + escapeHtml(o.totalVes) + '</td>';
+            ordBody.appendChild(tr);
+          });
+        }
+
+        const invUsd = state.products.reduce(function (s, p) {
+          return s + (Number(p.price) || 0) * (Number(p.stock) || 0);
+        }, 0);
+        const marginUsd = state.products.reduce(function (s, p) {
+          return s + ((Number(p.price) || 0) - (Number(p.cost) || 0)) * (Number(p.stock) || 0);
+        }, 0);
+        document.getElementById("statInvUsd").textContent = formatUsd(invUsd);
+        document.getElementById("statMarginUsd").textContent = formatUsd(marginUsd);
+        document.getElementById("statOrdersCount").textContent = state.orders.length;
+      }
+
+      function exportCsv() {
+        const headers = ["ID", "Nombre", "Categoria", "Precio_USD", "Costo_USD", "Stock", "Proveedor"];
+        const rows = state.products.map(function (p) {
+          return [
+            p.id,
+            '"' + String(p.name || "").replace(/"/g, '""') + '"',
+            '"' + String(p.category || "").replace(/"/g, '""') + '"',
+            Number(p.price) || 0,
+            Number(p.cost) || 0,
+            Number(p.stock) || 0,
+            '"' + String(p.supplier || "").replace(/"/g, '""') + '"'
+          ].join(",");
+        });
+        const csv = [headers.join(",")].concat(rows).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "inventario_dropshipping.csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+      }
+
+      async function syncGoogleSheets() {
+        const urlInput = document.getElementById("sheetsWebhookUrl").value.trim();
+        state.sheetsWebhookUrl = urlInput;
+        saveState();
+        const statusEl = document.getElementById("syncStatusMsg");
+
+        if (!urlInput) {
+          statusEl.textContent = "Ingresa la URL de tu webhook de Google Sheets / Apps Script para enviar los datos.";
+          return;
+        }
+
+        try {
+          await fetch(urlInput, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              timestamp: new Date().toISOString(),
+              bcvRate: state.bcvRate,
+              products: state.products,
+              orders: state.orders
+            })
+          });
+          statusEl.textContent = "Paquete enviado al webhook de Google Sheets (" + new Date().toLocaleTimeString() + ").";
+        } catch (err) {
+          statusEl.textContent = "Error al contactar el endpoint: " + (err && err.message ? err.message : "fallo de red");
+        }
+      }
+
+      function appendChatMessage(text, sender) {
+        const box = document.getElementById("chatBox");
+        const div = document.createElement("div");
+        div.className = "msg " + sender;
+        div.textContent = text;
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function replyAdvisor(prompt) {
+        const q = String(prompt || "").toLowerCase();
+        if (q.includes("router") || q.includes("internet") || q.includes("4 horas") || q.includes("respaldo")) {
+          return "Para mantener el router y equipos de oficina activos durante cortes, te recomiendo el Mini UPS Router & ONT ($54.00) o la Estación Portátil 512Wh LiFePO4 ($349.00) si deseas mayor autonomía y enchufes AC.";
+        }
+        if (q.includes("inversor") || q.includes("1500") || q.includes("onda pura")) {
+          return "El Inversor Onda Pura 1500W 12V ($185.00) es ideal para cargas sensibles y continuidad estable conectada a banco de baterías de 12V.";
+        }
+        if (q.includes("oficina") || q.includes("escritorio") || q.includes("laptop")) {
+          return "En suministros de oficina contamos con la Lámpara LED con Regulador ($32.00) y el Organizador/Base para Laptop ($39.00) para mejorar ergonomía e iluminación.";
+        }
+        return "Tenemos opciones en Estaciones de Energía, Inversores, Gadgets y Suministros de Oficina con tasa activa de Bs. " + Number(state.bcvRate).toFixed(2) + "/$. ¿Qué equipo o consumo buscas cubrir?";
+      }
+
+      function drawPromoCanvas() {
+        const canvas = document.getElementById("promoCanvas");
+        if (!canvas || !canvas.getContext) return;
+        const ctx = canvas.getContext("2d");
+        const headline = document.getElementById("promoHeadline").value || "Promoción Especial";
+        const subline = document.getElementById("promoSubline").value || state.branding.campaignTag;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+        grad.addColorStop(0, "#fffdf9");
+        grad.addColorStop(1, "#f5e2d3");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.strokeStyle = "rgba(24, 24, 27, 0.12)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(18, 18, canvas.width - 36, canvas.height - 36);
+
+        ctx.fillStyle = "#18181b";
+        ctx.font = "bold 16px sans-serif";
+        ctx.fillText(String(state.branding.brandName || "").toUpperCase(), 42, 62);
+
+        ctx.font = "bold 28px sans-serif";
+        ctx.fillText(headline.slice(0, 44), 42, 135);
+
+        ctx.fillStyle = "#52525b";
+        ctx.font = "18px sans-serif";
+        ctx.fillText(subline.slice(0, 56), 42, 182);
+
+        ctx.fillStyle = "#18181b";
+        ctx.font = "bold 15px sans-serif";
+        ctx.fillText("Tasa BCV Referencial: Bs. " + Number(state.bcvRate).toFixed(2) + " / USD", 42, 265);
+      }
+
+      function openDrawer(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("open");
+      }
+
+      function closeDrawer(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("open");
+      }
+      window.closeDrawer = closeDrawer;
+
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add("open");
+        if (id === "adminModal") {
+          document.getElementById("adminAuthError").textContent = "";
+          syncAdminGateUI();
+        }
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("open");
+      }
+      window.closeModal = closeModal;
+
+      document.getElementById("focusSearchBtn").addEventListener("click", function () {
+        const inp = document.getElementById("searchInput");
+        if (inp) inp.focus();
       });
-    }
 
-    function filterCategory(cat) {
-      state.selectedCategory = cat;
-      saveState();
+      document.getElementById("unlockAdminBtn").addEventListener("click", function () {
+        const entered = document.getElementById("adminPinInput").value.trim();
+        if (entered === String(state.adminPin || "2026")) {
+          adminUnlocked = true;
+          document.getElementById("adminPinInput").value = "";
+          document.getElementById("adminAuthError").textContent = "";
+          syncAdminGateUI();
+        } else {
+          document.getElementById("adminAuthError").textContent = "Clave incorrecta.";
+        }
+      });
+
+      document.getElementById("adminPinInput").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          document.getElementById("unlockAdminBtn").click();
+        }
+      });
+
+      document.getElementById("lockAdminBtn").addEventListener("click", function () {
+        adminUnlocked = false;
+        syncAdminGateUI();
+      });
+
+      document.getElementById("savePinBtn").addEventListener("click", function () {
+        const nextPin = document.getElementById("newAdminPinInput").value.trim();
+        if (nextPin.length < 4) {
+          showToast("Elige una clave de al menos 4 caracteres.");
+          return;
+        }
+        state.adminPin = nextPin;
+        saveState();
+        document.getElementById("newAdminPinInput").value = "";
+        showToast("Clave de administración actualizada.");
+      });
+
+      document.getElementById("syncBcvBtn").addEventListener("click", function () {
+        const val = parseFloat(document.getElementById("bcvRateInput").value);
+        if (val > 0) {
+          state.bcvRate = val;
+          saveState();
+          renderBranding();
+          renderCatalog();
+          renderCart();
+          renderAdmin();
+          showToast("Tasa BCV actualizada a Bs. " + val.toFixed(2));
+        } else {
+          showToast("Ingresa una tasa BCV válida mayor a 0.");
+        }
+      });
+
+      document.getElementById("searchInput").addEventListener("input", function (e) {
+        state.searchQuery = e.target.value;
+        saveState();
+        renderCatalog();
+      });
+
+      document.getElementById("openCartBtn").addEventListener("click", function () {
+        openDrawer("cartDrawer");
+      });
+      document.getElementById("openAdvisorBtn").addEventListener("click", function () {
+        openModal("advisorModal");
+      });
+      document.getElementById("openAdminBtn").addEventListener("click", function () {
+        openModal("adminModal");
+      });
+      document.getElementById("checkoutBtn").addEventListener("click", checkoutOrder);
+      document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+      document.getElementById("syncSheetsBtn").addEventListener("click", syncGoogleSheets);
+
+      document.getElementById("sendChatBtn").addEventListener("click", function () {
+        const input = document.getElementById("chatInput");
+        const text = input.value.trim();
+        if (!text) return;
+        appendChatMessage(text, "user");
+        input.value = "";
+        window.setTimeout(function () {
+          appendChatMessage(replyAdvisor(text), "bot");
+        }, 160);
+      });
+
+      document.getElementById("chatInput").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          document.getElementById("sendChatBtn").click();
+        }
+      });
+
+      document.getElementById("renderCanvasBtn").addEventListener("click", drawPromoCanvas);
+      document.getElementById("downloadCanvasBtn").addEventListener("click", function () {
+        drawPromoCanvas();
+        const link = document.createElement("a");
+        link.download = "promocion_tienda.png";
+        link.href = document.getElementById("promoCanvas").toDataURL("image/png");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      });
+
+      document.querySelectorAll(".admin-tabs .pill").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".admin-tabs .pill").forEach(function (b) {
+            b.classList.remove("active");
+          });
+          btn.classList.add("active");
+          const targetId = btn.dataset.tab;
+          document.querySelectorAll(".admin-tab-content").forEach(function (tab) {
+            tab.style.display = tab.id === targetId ? "block" : "none";
+          });
+          if (targetId === "tabBranding") {
+            drawPromoCanvas();
+          }
+        });
+      });
+
+      document.getElementById("addProductBtn").addEventListener("click", function () {
+        const name = document.getElementById("prodName").value.trim();
+        const category = document.getElementById("prodCategory").value;
+        const price = parseFloat(document.getElementById("prodPrice").value);
+        const cost = parseFloat(document.getElementById("prodCost").value) || 0;
+        const stock = parseInt(document.getElementById("prodStock").value, 10) || 0;
+        const supplier = document.getElementById("prodSupplier").value.trim() || "Proveedor General";
+        const customDesc = document.getElementById("prodDesc").value.trim();
+
+        if (!name || !price || price <= 0) {
+          showToast("Completa el nombre y un precio válido en USD.");
+          return;
+        }
+
+        const iconMap = {
+          "Estaciones de Energía": "🔋",
+          "Inversores": "⚡",
+          "Gadgets": "🔌",
+          "Suministros de Oficina": "💡"
+        };
+
+        state.products.push({
+          id: Date.now() + Math.floor(Math.random() * 1000),
+          name: name,
+          category: category,
+          price: price,
+          cost: cost,
+          stock: Math.max(0, stock),
+          supplier: supplier,
+          icon: iconMap[category] || "📦",
+          desc: customDesc || ("Producto de " + category + " con respaldo y disponibilidad inmediata.")
+        });
+
+        saveState();
+        renderCatalog();
+        renderAdmin();
+        document.getElementById("prodName").value = "";
+        document.getElementById("prodPrice").value = "";
+        document.getElementById("prodCost").value = "";
+        document.getElementById("prodStock").value = "";
+        document.getElementById("prodSupplier").value = "";
+        document.getElementById("prodDesc").value = "";
+        showToast("Producto agregado al catálogo.");
+      });
+
+      document.getElementById("saveBrandingBtn").addEventListener("click", function () {
+        state.branding.brandName = document.getElementById("cfgBrandName").value.trim() || defaultState.branding.brandName;
+        state.branding.campaignTag = document.getElementById("cfgCampaignTag").value.trim() || defaultState.branding.campaignTag;
+        state.branding.heroTitle = document.getElementById("cfgHeroTitle").value.trim() || defaultState.branding.heroTitle;
+        state.branding.heroSubtitle = document.getElementById("cfgHeroSubtitle").value.trim() || defaultState.branding.heroSubtitle;
+        saveState();
+        renderBranding();
+        drawPromoCanvas();
+        showToast("Marca y campaña actualizadas.");
+      });
+
+      renderBranding();
       renderCategories();
       renderCatalog();
-    }
-
-    function renderCatalog() {
-      const grid = document.getElementById("catalogGrid");
-      const q = (state.searchQuery || "").trim().toLowerCase();
-      const filtered = state.products.filter(p => {
-        const matchCat = state.selectedCategory === "Todos" || p.category === state.selectedCategory;
-        const matchText = !q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
-        return matchCat && matchText;
-      });
-
-      grid.innerHTML = "";
-      if (!filtered.length) {
-        grid.innerHTML = `<p style="color:var(--ink-secondary);">No se encontraron productos con ese filtro.</p>`;
-        return;
-      }
-
-      filtered.forEach(p => {
-        const card = document.createElement("article");
-        card.className = "product-card";
-        card.innerHTML = `
-          <div>
-            <div class="product-thumb">${p.icon || "📦"}</div>
-            <div class="product-cat" style="margin-top:0.75rem;">${p.category} • Stock: ${p.stock}</div>
-            <h3 class="product-name">${p.name}</h3>
-            <p class="product-desc">${p.desc}</p>
-          </div>
-          <div>
-            <div class="price-row">
-              <span class="price-usd">${formatUsd(p.price)}</span>
-              <span class="price-ves">${formatVes(p.price)}</span>
-            </div>
-            <div class="card-footer" style="margin-top:0.75rem;">
-              <button type="button" class="primary" onclick="addToCart(${p.id})" ${p.stock <= 0 ? "disabled" : ""}>
-                ${p.stock > 0 ? "Agregar" : "Agotado"}
-              </button>
-            </div>
-          </div>
-        `;
-        grid.appendChild(card);
-      });
-    }
-
-    function addToCart(productId) {
-      const prod = state.products.find(p => p.id === productId);
-      if (!prod || prod.stock <= 0) return;
-      const existing = state.cart.find(item => item.id === productId);
-      if (existing) {
-        if (existing.qty < prod.stock) existing.qty += 1;
-      } else {
-        state.cart.push({ id: prod.id, name: prod.name, price: prod.price, qty: 1 });
-      }
-      saveState();
       renderCart();
-      openDrawer("cartDrawer");
-    }
-
-    function updateCartQty(productId, delta) {
-      const idx = state.cart.findIndex(item => item.id === productId);
-      if (idx === -1) return;
-      state.cart[idx].qty += delta;
-      if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
-      saveState();
-      renderCart();
-    }
-
-    function renderCart() {
-      const container = document.getElementById("cartItemsContainer");
-      const countEl = document.getElementById("cartCount");
-      const totalQty = state.cart.reduce((acc, i) => acc + i.qty, 0);
-      countEl.textContent = totalQty;
-
-      if (!state.cart.length) {
-        container.innerHTML = `<p style="color:var(--ink-secondary);padding:1rem 0;">El carrito está vacío.</p>`;
-        document.getElementById("cartTotalUsd").textContent = formatUsd(0);
-        document.getElementById("cartTotalVes").textContent = formatVes(0);
-        return;
-      }
-
-      container.innerHTML = "";
-      let totalUsd = 0;
-      state.cart.forEach(item => {
-        totalUsd += item.price * item.qty;
-        const row = document.createElement("div");
-        row.className = "cart-item";
-        row.innerHTML = `
-          <div>
-            <div style="font-weight:600;font-size:0.9rem;">${item.name}</div>
-            <div style="font-size:0.8rem;color:var(--ink-secondary);">${formatUsd(item.price)} c/u</div>
-          </div>
-          <div style="display:flex;align-items:center;gap:0.4rem;">
-            <button type="button" style="padding:0.2rem 0.5rem;" onclick="updateCartQty(${item.id}, -1)">-</button>
-            <span>${item.qty}</span>
-            <button type="button" style="padding:0.2rem 0.5rem;" onclick="updateCartQty(${item.id}, 1)">+</button>
-          </div>
-        `;
-        container.appendChild(row);
-      });
-
-      document.getElementById("cartTotalUsd").textContent = formatUsd(totalUsd);
-      document.getElementById("cartTotalVes").textContent = formatVes(totalUsd);
-    }
-
-    function checkoutOrder() {
-      if (!state.cart.length) return;
-      const totalUsd = state.cart.reduce((acc, i) => acc + i.price * i.qty, 0);
-      const itemCount = state.cart.reduce((acc, i) => acc + i.qty, 0);
-
-      state.cart.forEach(item => {
-        const prod = state.products.find(p => p.id === item.id);
-        if (prod) prod.stock = Math.max(0, prod.stock - item.qty);
-      });
-
-      const order = {
-        id: "ORD-" + Date.now().toString().slice(-5),
-        date: new Date().toLocaleDateString("es-VE"),
-        items: itemCount,
-        totalUsd,
-        totalVes: formatVes(totalUsd)
-      };
-
-      state.orders.unshift(order);
-      state.cart = [];
-      saveState();
-      renderCatalog();
-      renderCart();
-      if (adminUnlocked) renderAdmin();
-      closeDrawer("cartDrawer");
-      alert(`Solicitud ${order.id} registrada (${formatUsd(totalUsd)} / ${order.totalVes}).`);
-    }
-
-    function renderAdmin() {
-      const invBody = document.getElementById("adminInventoryBody");
-      invBody.innerHTML = "";
-      state.products.forEach(p => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${p.name}</td>
-          <td>${p.category}</td>
-          <td>${formatUsd(p.price)}</td>
-          <td>${p.stock}</td>
-          <td>${p.supplier}</td>
-        `;
-        invBody.appendChild(tr);
-      });
-
-      const ordBody = document.getElementById("adminOrdersBody");
-      ordBody.innerHTML = "";
-      state.orders.forEach(o => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${o.id}</td>
-          <td>${o.date}</td>
-          <td>${o.items}</td>
-          <td>${formatUsd(o.totalUsd)}</td>
-          <td>${o.totalVes}</td>
-        `;
-        ordBody.appendChild(tr);
-      });
-
-      const invUsd = state.products.reduce((s, p) => s + p.price * p.stock, 0);
-      const marginUsd = state.products.reduce((s, p) => s + (p.price - p.cost) * p.stock, 0);
-      document.getElementById("statInvUsd").textContent = formatUsd(invUsd);
-      document.getElementById("statMarginUsd").textContent = formatUsd(marginUsd);
-      document.getElementById("statOrdersCount").textContent = state.orders.length;
-    }
-
-    function exportCsv() {
-      const headers = ["ID", "Nombre", "Categoria", "Precio_USD", "Costo_USD", "Stock", "Proveedor"];
-      const rows = state.products.map(p => [p.id, `"${p.name}"`, `"${p.category}"`, p.price, p.cost, p.stock, `"${p.supplier}"`].join(","));
-      const csv = [headers.join(","), ...rows].join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "inventario_dropshipping.csv";
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    async function syncGoogleSheets() {
-      const urlInput = document.getElementById("sheetsWebhookUrl").value.trim();
-      state.sheetsWebhookUrl = urlInput;
-      saveState();
-      const statusEl = document.getElementById("syncStatusMsg");
-
-      if (!urlInput) {
-        statusEl.textContent = "Ingresa la URL de tu webhook de Google Sheets / Apps Script para enviar los datos.";
-        return;
-      }
-
-      try {
-        await fetch(urlInput, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            timestamp: new Date().toISOString(),
-            bcvRate: state.bcvRate,
-            products: state.products,
-            orders: state.orders
-          })
-        });
-        statusEl.textContent = "Paquete enviado al webhook de Google Sheets (" + new Date().toLocaleTimeString() + ").";
-      } catch (err) {
-        statusEl.textContent = "Error al contactar el endpoint: " + err.message;
-      }
-    }
-
-    function appendChatMessage(text, sender) {
-      const box = document.getElementById("chatBox");
-      const div = document.createElement("div");
-      div.className = "msg " + sender;
-      div.textContent = text;
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function replyAdvisor(prompt) {
-      const q = prompt.toLowerCase();
-      if (q.includes("router") || q.includes("internet") || q.includes("4 horas") || q.includes("respaldo")) {
-        return "Para mantener el router y equipos de oficina activos durante cortes, te recomiendo el Mini UPS Router & ONT ($54.00) o la Estación Portátil 512Wh LiFePO4 ($349.00) si deseas mayor autonomía y enchufes AC.";
-      }
-      if (q.includes("inversor") || q.includes("1500") || q.includes("onda pura")) {
-        return "El Inversor Onda Pura 1500W 12V ($185.00) es ideal para cargas sensibles y continuidad estable conectada a banco de baterías de 12V.";
-      }
-      if (q.includes("oficina") || q.includes("escritorio") || q.includes("laptop")) {
-        return "En suministros de oficina contamos con la Lámpara LED con Regulador ($32.00) y el Organizador/Base para Laptop ($39.00) para mejorar ergonomía e iluminación.";
-      }
-      return `Tenemos opciones en Estaciones de Energía, Inversores, Gadgets y Suministros de Oficina con tasa activa de Bs. ${state.bcvRate}/$. ¿Qué equipo o consumo buscas cubrir?`;
-    }
-
-    function drawPromoCanvas() {
-      const canvas = document.getElementById("promoCanvas");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      const headline = document.getElementById("promoHeadline").value || "Promoción Especial";
-      const subline = document.getElementById("promoSubline").value || state.branding.campaignTag;
-
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-      grad.addColorStop(0, "#fffdf9");
-      grad.addColorStop(1, "#f5e2d3");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      ctx.strokeStyle = "rgba(24, 24, 27, 0.12)";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(18, 18, canvas.width - 36, canvas.height - 36);
-
-      ctx.fillStyle = "#18181b";
-      ctx.font = "bold 16px sans-serif";
-      ctx.fillText(state.branding.brandName.toUpperCase(), 42, 62);
-
-      ctx.font = "bold 28px sans-serif";
-      ctx.fillText(headline.slice(0, 44), 42, 135);
-
-      ctx.fillStyle = "#52525b";
-      ctx.font = "18px sans-serif";
-      ctx.fillText(subline.slice(0, 56), 42, 182);
-
-      ctx.fillStyle = "#18181b";
-      ctx.font = "bold 15px sans-serif";
-      ctx.fillText(`Tasa BCV Referencial: Bs. ${Number(state.bcvRate).toFixed(2)} / USD`, 42, 265);
-    }
-
-    function openDrawer(id) {
-      document.getElementById(id).classList.add("open");
-    }
-
-    function closeDrawer(id) {
-      document.getElementById(id).classList.remove("open");
-    }
-
-    function openModal(id) {
-      document.getElementById(id).classList.add("open");
-      if (id === "adminModal") {
-        document.getElementById("adminAuthError").textContent = "";
-        syncAdminGateUI();
-      }
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.remove("open");
-    }
-
-    document.getElementById("unlockAdminBtn").addEventListener("click", () => {
-      const entered = document.getElementById("adminPinInput").value.trim();
-      if (entered === String(state.adminPin || "2026")) {
-        adminUnlocked = true;
-        document.getElementById("adminPinInput").value = "";
-        document.getElementById("adminAuthError").textContent = "";
-        syncAdminGateUI();
-      } else {
-        document.getElementById("adminAuthError").textContent = "Clave incorrecta.";
-      }
-    });
-
-    document.getElementById("adminPinInput").addEventListener("keydown", e => {
-      if (e.key === "Enter") document.getElementById("unlockAdminBtn").click();
-    });
-
-    document.getElementById("lockAdminBtn").addEventListener("click", () => {
-      adminUnlocked = false;
-      syncAdminGateUI();
-    });
-
-    document.getElementById("savePinBtn").addEventListener("click", () => {
-      const nextPin = document.getElementById("newAdminPinInput").value.trim();
-      if (nextPin.length < 4) {
-        alert("Elige una clave de al menos 4 caracteres.");
-        return;
-      }
-      state.adminPin = nextPin;
-      saveState();
-      document.getElementById("newAdminPinInput").value = "";
-      alert("Clave de administración actualizada.");
-    });
-
-    document.getElementById("bcvRateInput").addEventListener("change", e => {
-      const val = parseFloat(e.target.value);
-      if (val > 0) {
-        state.bcvRate = val;
-        saveState();
-        renderBranding();
-        renderCatalog();
-        renderCart();
-        renderAdmin();
-      }
-    });
-
-    document.getElementById("syncBcvBtn").addEventListener("click", () => {
-      const val = parseFloat(document.getElementById("bcvRateInput").value);
-      if (val > 0) {
-        state.bcvRate = val;
-        saveState();
-        renderBranding();
-        renderCatalog();
-        renderCart();
-        renderAdmin();
-        alert("Tasa BCV actualizada a Bs. " + val.toFixed(2));
-      }
-    });
-
-    document.getElementById("searchInput").addEventListener("input", e => {
-      state.searchQuery = e.target.value;
-      saveState();
-      renderCatalog();
-    });
-
-    document.getElementById("openCartBtn").addEventListener("click", () => openDrawer("cartDrawer"));
-    document.getElementById("openAdvisorBtn").addEventListener("click", () => openModal("advisorModal"));
-    document.getElementById("openAdminBtn").addEventListener("click", () => openModal("adminModal"));
-    document.getElementById("checkoutBtn").addEventListener("click", checkoutOrder);
-    document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
-    document.getElementById("syncSheetsBtn").addEventListener("click", syncGoogleSheets);
-
-    document.getElementById("sendChatBtn").addEventListener("click", () => {
-      const input = document.getElementById("chatInput");
-      const text = input.value.trim();
-      if (!text) return;
-      appendChatMessage(text, "user");
-      input.value = "";
-      setTimeout(() => appendChatMessage(replyAdvisor(text), "bot"), 180);
-    });
-
-    document.getElementById("chatInput").addEventListener("keydown", e => {
-      if (e.key === "Enter") document.getElementById("sendChatBtn").click();
-    });
-
-    document.getElementById("renderCanvasBtn").addEventListener("click", drawPromoCanvas);
-    document.getElementById("downloadCanvasBtn").addEventListener("click", () => {
-      drawPromoCanvas();
-      const link = document.createElement("a");
-      link.download = "promocion_tienda.png";
-      link.href = document.getElementById("promoCanvas").toDataURL("image/png");
-      link.click();
-    });
-
-    document.querySelectorAll(".admin-tabs .pill").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".admin-tabs .pill").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        const targetId = btn.dataset.tab;
-        document.querySelectorAll(".admin-tab-content").forEach(tab => {
-          tab.style.display = tab.id === targetId ? "block" : "none";
-        });
-        if (targetId === "tabBranding") drawPromoCanvas();
-      });
-    });
-
-    document.getElementById("addProductBtn").addEventListener("click", () => {
-      const name = document.getElementById("prodName").value.trim();
-      const category = document.getElementById("prodCategory").value;
-      const price = parseFloat(document.getElementById("prodPrice").value);
-      const cost = parseFloat(document.getElementById("prodCost").value) || 0;
-      const stock = parseInt(document.getElementById("prodStock").value, 10) || 0;
-      const supplier = document.getElementById("prodSupplier").value.trim() || "Proveedor General";
-
-      if (!name || !price || price <= 0) {
-        alert("Completa al menos el nombre y un precio válido en USD.");
-        return;
-      }
-
-      const iconMap = {
-        "Estaciones de Energía": "🔋",
-        "Inversores": "⚡",
-        "Gadgets": "🔌",
-        "Suministros de Oficina": "💡"
-      };
-
-      state.products.push({
-        id: Date.now(),
-        name,
-        category,
-        price,
-        cost,
-        stock,
-        supplier,
-        icon: iconMap[category] || "📦",
-        desc: `Producto de ${category} suministrado por ${supplier}.`
-      });
-
-      saveState();
-      renderCatalog();
-      renderAdmin();
-      document.getElementById("prodName").value = "";
-      document.getElementById("prodPrice").value = "";
-      document.getElementById("prodCost").value = "";
-      document.getElementById("prodStock").value = "";
-      document.getElementById("prodSupplier").value = "";
-    });
-
-    document.getElementById("saveBrandingBtn").addEventListener("click", () => {
-      state.branding.brandName = document.getElementById("cfgBrandName").value.trim() || defaultState.branding.brandName;
-      state.branding.campaignTag = document.getElementById("cfgCampaignTag").value.trim() || defaultState.branding.campaignTag;
-      state.branding.heroTitle = document.getElementById("cfgHeroTitle").value.trim() || defaultState.branding.heroTitle;
-      state.branding.heroSubtitle = document.getElementById("cfgHeroSubtitle").value.trim() || defaultState.branding.heroSubtitle;
-      saveState();
-      renderBranding();
-      drawPromoCanvas();
-      alert("Marca y campaña actualizadas.");
-    });
-
-    renderBranding();
-    renderCategories();
-    renderCatalog();
-    renderCart();
+    })();
   </script>
 </body>
 </html>
