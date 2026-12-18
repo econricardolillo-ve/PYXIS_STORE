@@ -540,6 +540,31 @@
       </div>
 
       <!-- SUBTAB 2: PRODUCTOS -->
+      
+        <div class="theme-card p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">Ventas Totales, Margen, Ganancia y Pérdida por Artículo</h3>
+            <span id="admin-stats-total-sales-badge" class="px-3 py-1 rounded-full theme-accent-soft text-xs font-extrabold">Ventas Totales: $0.00</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b theme-border theme-text-muted uppercase text-[10px]">
+                  <th class="py-2 pr-3">SKU</th>
+                  <th class="py-2 pr-3">Artículo</th>
+                  <th class="py-2 pr-3">Unid. Vendidas</th>
+                  <th class="py-2 pr-3">Ventas ($)</th>
+                  <th class="py-2 pr-3">Costo ($)</th>
+                  <th class="py-2 pr-3">Margen (%)</th>
+                  <th class="py-2 pr-3">Ganancia / Pérdida ($)</th>
+                  <th class="py-2 text-right">Resultado</th>
+                </tr>
+              </thead>
+              <tbody id="admin-product-margins-tbody" class="divide-y theme-border"></tbody>
+            </table>
+          </div>
+        </div>
+
       <div id="admintab-productos" class="hidden theme-card p-5 sm:p-6 space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <h3 class="text-base font-bold">Catálogo de Productos</h3>
@@ -711,8 +736,26 @@
                 <option value="accent">Acento de marca en títulos</option>
                 <option value="contrast">Alto contraste (Blanco/Carbón)</option>
                 <option value="muted-mix">Mix editorial suave</option>
+                <option value="manual">Manual (elegido aparte)</option>
               </select>
             </div>
+            <div id="manual-font-color-wrap" class="md:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+              <div>
+                <label class="font-bold theme-text-muted">Color Manual Tipografía (Títulos)</label>
+                <div class="flex items-center gap-2 mt-1">
+                  <input id="cfg-font-heading-color" type="color" value="#2D2622" oninput="previewBrandAndTypography()" class="h-10 w-14 p-1 theme-subtle border theme-border rounded-xl cursor-pointer" />
+                  <span class="text-[11px] theme-text-muted">Se aplica si eliges modo Manual</span>
+                </div>
+              </div>
+              <div>
+                <label class="font-bold theme-text-muted">Color Manual Tipografía (Cuerpo)</label>
+                <div class="flex items-center gap-2 mt-1">
+                  <input id="cfg-font-body-color" type="color" value="#2D2622" oninput="previewBrandAndTypography()" class="h-10 w-14 p-1 theme-subtle border theme-border rounded-xl cursor-pointer" />
+                  <span class="text-[11px] theme-text-muted">Texto general y párrafos</span>
+                </div>
+              </div>
+            </div>
+
             <div>
               <label class="font-bold theme-text-muted">Crear Paleta desde Imagen</label>
               <div class="flex items-center gap-2 mt-1">
@@ -1980,7 +2023,311 @@
 
     function exportStatsExcel() {
       const rows = appState.orders.map(o => `<tr><td>${o.id}</td><td>${o.date}</td><td>${o.customerName}</td><td>${o.status}</td><td>${o.totalUSD}</td><td>${o.netProfit}</td></tr>`).join('');
-      const xls = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body><table border="1"><tr><th>Orden</th><th>Fecha</th><th>Cliente</th><th>Estado</th><th>Total USD</th><th>Ganancia USD</th></tr>${rows}</table></body></html>`;
+      const xls = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body><table border="1"><tr><th>Orden</th><th>Fecha</th><th>Cliente</th><th>Estado</th><th>Total USD</th><th>Ganancia USD</th></tr>${rows}</table>
+<script>
+(function() {
+  function hexToRgb(hex) {
+    const clean = String(hex || '').replace('#', '').trim();
+    if (!/^[0-9a-fA-F]{6}$/.test(clean)) return { r: 45, g: 38, b: 34 };
+    return {
+      r: parseInt(clean.slice(0, 2), 16),
+      g: parseInt(clean.slice(2, 4), 16),
+      b: parseInt(clean.slice(4, 6), 16)
+    };
+  }
+
+  function relativeLuminance(hex) {
+    const { r, g, b } = hexToRgb(hex);
+    const conv = (v) => {
+      const s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * conv(r) + 0.7152 * conv(g) + 0.0722 * conv(b);
+  }
+
+  function computeAutoTypographyColors(bgMain, bgSurface, accent) {
+    const bgLum = relativeLuminance(bgMain || '#FAF6F1');
+    const surfLum = relativeLuminance(bgSurface || '#FFFFFF');
+    const isDark = ((bgLum + surfLum) / 2) < 0.35;
+    return {
+      textMain: isDark ? '#F3F4F6' : '#2D2622',
+      textMuted: isDark ? '#A1A1AA' : '#6E635C',
+      headingColor: accent || (isDark ? '#F9FAFB' : '#2D2622')
+    };
+  }
+
+  function applyTypographyColors() {
+    if (typeof appState === 'undefined') return;
+    const t = appState.theme || {};
+    const mode = t.fontColorMode || 'auto';
+    const autoColors = computeAutoTypographyColors(t.bgMain, t.bgSurface, t.accentPrimary);
+
+    let bodyColor = autoColors.textMain;
+    let mutedColor = autoColors.textMuted;
+    let headingColor = autoColors.textMain;
+
+    if (mode === 'auto') {
+      bodyColor = autoColors.textMain;
+      mutedColor = autoColors.textMuted;
+      headingColor = autoColors.textMain;
+    } else if (mode === 'accent') {
+      bodyColor = autoColors.textMain;
+      mutedColor = autoColors.textMuted;
+      headingColor = t.accentPrimary || autoColors.headingColor;
+    } else if (mode === 'contrast') {
+      const isDark = relativeLuminance(t.bgMain || '#FAF6F1') < 0.35;
+      bodyColor = isDark ? '#FFFFFF' : '#111827';
+      mutedColor = isDark ? '#D1D5DB' : '#4B5563';
+      headingColor = bodyColor;
+    } else if (mode === 'muted-mix') {
+      bodyColor = autoColors.textMain;
+      mutedColor = autoColors.textMuted;
+      headingColor = `color-mix(in srgb, ${autoColors.textMain} 70%, ${t.accentPrimary || '#E88D67'} 30%)`;
+    } else if (mode === 'manual') {
+      bodyColor = t.manualBodyColor || autoColors.textMain;
+      headingColor = t.manualHeadingColor || bodyColor;
+      mutedColor = `color-mix(in srgb, ${bodyColor} 68%, transparent)`;
+    }
+
+    t.textMain = bodyColor;
+    t.textMuted = mutedColor;
+
+    const root = document.documentElement;
+    root.style.setProperty('--text-main', bodyColor);
+    root.style.setProperty('--text-muted', mutedColor);
+    document.body.style.color = bodyColor;
+
+    document.querySelectorAll('h1, h2, h3, h4, .font-display').forEach(h => {
+      h.style.color = headingColor;
+    });
+
+    const manualWrap = document.getElementById('manual-font-color-wrap');
+    if (manualWrap) {
+      manualWrap.classList.toggle('opacity-50', mode !== 'manual');
+    }
+  }
+
+  window.previewBrandAndTypography = function() {
+    if (typeof appState === 'undefined') return;
+    const modeEl = document.getElementById('cfg-font-color-mode');
+    const brandEl = document.getElementById('cfg-brand-style');
+    const headEl = document.getElementById('cfg-font-heading-color');
+    const bodyEl = document.getElementById('cfg-font-body-color');
+
+    if (modeEl) appState.theme.fontColorMode = modeEl.value;
+    if (brandEl) appState.theme.brandStyle = brandEl.value;
+    if (headEl) appState.theme.manualHeadingColor = headEl.value;
+    if (bodyEl) appState.theme.manualBodyColor = bodyEl.value;
+
+    applyTypographyColors();
+    if (typeof applyBrandAndTypographyMode === 'function') applyBrandAndTypographyMode();
+    if (typeof saveState === 'function') saveState();
+  };
+
+  window.extractPaletteFromImage = function(e) {
+    const file = e && e.target && e.target.files ? e.target.files[0] : null;
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 64;
+        canvas.height = 64;
+        ctx.drawImage(img, 0, 0, 64, 64);
+        const data = ctx.getImageData(0, 0, 64, 64).data;
+        const buckets = new Map();
+        for (let i = 0; i < data.length; i += 16) {
+          if (data[i + 3] < 128) continue;
+          const r = Math.min(255, Math.round(data[i] / 32) * 32);
+          const g = Math.min(255, Math.round(data[i + 1] / 32) * 32);
+          const b = Math.min(255, Math.round(data[i + 2] / 32) * 32);
+          const key = `${r},${g},${b}`;
+          buckets.set(key, (buckets.get(key) || 0) + 1);
+        }
+        const sorted = [...buckets.entries()].sort((a, b) => b[1] - a[1]);
+        const toHex = (rgb) => '#' + rgb.split(',').map(n => Math.min(255, Number(n)).toString(16).padStart(2, '0')).join('');
+        const hexes = sorted.slice(0, 4).map(([k]) => toHex(k));
+        if (!hexes.length) return;
+
+        const dominantRgb = sorted[0][0].split(',').map(Number);
+        const isDark = (0.299 * dominantRgb[0] + 0.587 * dominantRgb[1] + 0.114 * dominantRgb[2]) < 128;
+
+        const satScore = (rgbStr) => {
+          const [r, g, b] = rgbStr.split(',').map(n => Number(n) / 255);
+          const max = Math.max(r, g, b), min = Math.min(r, g, b);
+          return max - min;
+        };
+        const vibrantBucket = [...sorted].sort((a, b) => satScore(b[0]) - satScore(a[0]))[0];
+        const accent = vibrantBucket ? toHex(vibrantBucket[0]) : hexes[0];
+
+        appState.theme.accentPrimary = accent;
+        appState.theme.neonColor = accent;
+        appState.theme.bgMain = isDark ? '#0F141A' : '#FAF7F2';
+        appState.theme.bgSurface = isDark ? '#18202A' : '#FFFFFF';
+        appState.theme.bgSubtle = isDark ? '#232D3B' : '#F2ECE3';
+        appState.theme.borderColor = isDark ? '#2E3A4B' : '#E7DDD0';
+        appState.theme.accentSoft = isDark ? 'rgba(255,255,255,0.10)' : '#FCECE4';
+        appState.theme.fontColorMode = 'auto';
+
+        const autoC = computeAutoTypographyColors(appState.theme.bgMain, appState.theme.bgSurface, accent);
+        appState.theme.textMain = autoC.textMain;
+        appState.theme.textMuted = autoC.textMuted;
+
+        const sw = document.getElementById('extracted-palette-swatches');
+        if (sw) {
+          sw.innerHTML = hexes.map(h => `<button type="button" onclick="applyExtractedSwatchAsAccent('${h}')" title="Usar ${h} como acento" class="w-5 h-5 rounded-full border border-black/25" style="background:${h}"></button>`).join('');
+        }
+
+        if (typeof saveState === 'function') saveState();
+        if (typeof applyThemeAndBrand === 'function') applyThemeAndBrand();
+        if (typeof renderStorefront === 'function') renderStorefront();
+        if (typeof renderAdminAll === 'function') renderAdminAll();
+        if (typeof showToast === 'function') showToast('Paleta extraída y aplicada automáticamente a toda la tienda', 'success');
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  window.applyExtractedSwatchAsAccent = function(hex) {
+    appState.theme.accentPrimary = hex;
+    appState.theme.neonColor = hex;
+    if (typeof saveState === 'function') saveState();
+    if (typeof applyThemeAndBrand === 'function') applyThemeAndBrand();
+    if (typeof renderStorefront === 'function') renderStorefront();
+    if (typeof renderAdminAll === 'function') renderAdminAll();
+    if (typeof showToast === 'function') showToast(`Acento actualizado a ${hex}`, 'success');
+  };
+
+  const origApplyPalettePreset = window.applyColorPalettePreset;
+  window.applyColorPalettePreset = function(preset) {
+    if (typeof origApplyPalettePreset === 'function') origApplyPalettePreset(preset);
+    if (typeof appState !== 'undefined') {
+      appState.theme.fontColorMode = 'auto';
+      const autoC = computeAutoTypographyColors(appState.theme.bgMain, appState.theme.bgSurface, appState.theme.accentPrimary);
+      appState.theme.textMain = autoC.textMain;
+      appState.theme.textMuted = autoC.textMuted;
+      if (typeof saveState === 'function') saveState();
+      if (typeof applyThemeAndBrand === 'function') applyThemeAndBrand();
+      if (typeof renderStorefront === 'function') renderStorefront();
+    }
+  };
+
+  const origApplyTheme = window.applyThemeAndBrand;
+  if (typeof origApplyTheme === 'function') {
+    window.applyThemeAndBrand = function() {
+      origApplyTheme();
+      applyTypographyColors();
+      if (typeof applyBrandAndTypographyMode === 'function') applyBrandAndTypographyMode();
+    };
+  }
+
+  function renderPerProductStatsTable() {
+    if (typeof appState === 'undefined') return;
+    const tbody = document.getElementById('admin-product-margins-tbody');
+    if (!tbody) return;
+
+    const validOrders = (appState.orders || []).filter(o => o.status !== 'CANCELADA');
+    const totalSalesAll = validOrders.reduce((acc, o) => acc + Number(o.totalUSD || 0), 0);
+    const badge = document.getElementById('admin-stats-total-sales-badge');
+    if (badge && typeof formatUSD === 'function') {
+      badge.textContent = `Ventas Totales: ${formatUSD(totalSalesAll)}`;
+    }
+
+    const statsMap = new Map();
+    (appState.products || []).forEach(p => {
+      statsMap.set(p.id, {
+        sku: p.sku,
+        name: p.name,
+        units: 0,
+        sales: 0,
+        cost: 0,
+        marginPct: Number(p.margin || 0),
+        pnl: 0
+      });
+    });
+
+    validOrders.forEach(o => {
+      (o.items || []).forEach(it => {
+        const key = it.productId || it.sku || it.name;
+        const current = statsMap.get(key) || {
+          sku: it.sku || 'SKU',
+          name: it.name || 'Artículo',
+          units: 0,
+          sales: 0,
+          cost: 0,
+          marginPct: 0,
+          pnl: 0
+        };
+        const qty = Number(it.qty || 1);
+        const price = Number(it.price || 0);
+        const cost = Number(it.cost || 0);
+        const lineSales = price * qty;
+        const lineCost = cost * qty;
+        current.units += qty;
+        current.sales += lineSales;
+        current.cost += lineCost;
+        current.pnl += (lineSales - lineCost);
+        statsMap.set(key, current);
+      });
+    });
+
+    const rows = [...statsMap.values()].map(r => {
+      const marginReal = r.sales > 0 ? ((r.pnl / r.sales) * 100) : r.marginPct;
+      const isLoss = r.pnl < 0;
+      const isProfit = r.pnl > 0;
+      const statusBadge = isLoss
+        ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">Pérdida</span>'
+        : isProfit
+          ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">Ganancia</span>'
+          : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold">Sin ventas</span>';
+      const pnlColor = isLoss ? 'text-rose-600' : isProfit ? 'text-emerald-600' : 'theme-text-muted';
+      const fmt = (v) => (typeof formatUSD === 'function' ? formatUSD(v) : '$' + Number(v || 0).toFixed(2));
+      return `
+        <tr>
+          <td class="py-2 pr-3 font-mono">${r.sku}</td>
+          <td class="py-2 pr-3 font-bold">${r.name}</td>
+          <td class="py-2 pr-3">${r.units}</td>
+          <td class="py-2 pr-3 font-semibold">${fmt(r.sales)}</td>
+          <td class="py-2 pr-3">${fmt(r.cost)}</td>
+          <td class="py-2 pr-3">${marginReal.toFixed(1)}%</td>
+          <td class="py-2 pr-3 font-bold ${pnlColor}">${isLoss ? '-' : ''}${fmt(Math.abs(r.pnl))}</td>
+          <td class="py-2 text-right">${statusBadge}</td>
+        </tr>
+      `;
+    });
+
+    tbody.innerHTML = rows.length ? rows.join('') : '<tr><td colspan="8" class="py-4 text-center theme-text-muted">Sin artículos para calcular.</td></tr>';
+  }
+
+  const origRenderAdmin = window.renderAdminAll;
+  if (typeof origRenderAdmin === 'function') {
+    window.renderAdminAll = function() {
+      origRenderAdmin();
+      const modeEl = document.getElementById('cfg-font-color-mode');
+      const headEl = document.getElementById('cfg-font-heading-color');
+      const bodyEl = document.getElementById('cfg-font-body-color');
+      if (modeEl) modeEl.value = appState.theme.fontColorMode || 'auto';
+      if (headEl) headEl.value = appState.theme.manualHeadingColor || appState.theme.textMain || '#2D2622';
+      if (bodyEl) bodyEl.value = appState.theme.manualBodyColor || appState.theme.textMain || '#2D2622';
+      applyTypographyColors();
+      renderPerProductStatsTable();
+    };
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => {
+      applyTypographyColors();
+      renderPerProductStatsTable();
+    }, 60);
+  });
+})();
+</script>
+
+</body></html>`;
       const blob = new Blob([xls], { type: 'application/vnd.ms-excel' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -2305,5 +2652,309 @@
     };
 
   </script>
+
+<script>
+(function() {
+  function hexToRgb(hex) {
+    const clean = String(hex || '').replace('#', '').trim();
+    if (!/^[0-9a-fA-F]{6}$/.test(clean)) return { r: 45, g: 38, b: 34 };
+    return {
+      r: parseInt(clean.slice(0, 2), 16),
+      g: parseInt(clean.slice(2, 4), 16),
+      b: parseInt(clean.slice(4, 6), 16)
+    };
+  }
+
+  function relativeLuminance(hex) {
+    const { r, g, b } = hexToRgb(hex);
+    const conv = (v) => {
+      const s = v / 255;
+      return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * conv(r) + 0.7152 * conv(g) + 0.0722 * conv(b);
+  }
+
+  function computeAutoTypographyColors(bgMain, bgSurface, accent) {
+    const bgLum = relativeLuminance(bgMain || '#FAF6F1');
+    const surfLum = relativeLuminance(bgSurface || '#FFFFFF');
+    const isDark = ((bgLum + surfLum) / 2) < 0.35;
+    return {
+      textMain: isDark ? '#F3F4F6' : '#2D2622',
+      textMuted: isDark ? '#A1A1AA' : '#6E635C',
+      headingColor: accent || (isDark ? '#F9FAFB' : '#2D2622')
+    };
+  }
+
+  function applyTypographyColors() {
+    if (typeof appState === 'undefined') return;
+    const t = appState.theme || {};
+    const mode = t.fontColorMode || 'auto';
+    const autoColors = computeAutoTypographyColors(t.bgMain, t.bgSurface, t.accentPrimary);
+
+    let bodyColor = autoColors.textMain;
+    let mutedColor = autoColors.textMuted;
+    let headingColor = autoColors.textMain;
+
+    if (mode === 'auto') {
+      bodyColor = autoColors.textMain;
+      mutedColor = autoColors.textMuted;
+      headingColor = autoColors.textMain;
+    } else if (mode === 'accent') {
+      bodyColor = autoColors.textMain;
+      mutedColor = autoColors.textMuted;
+      headingColor = t.accentPrimary || autoColors.headingColor;
+    } else if (mode === 'contrast') {
+      const isDark = relativeLuminance(t.bgMain || '#FAF6F1') < 0.35;
+      bodyColor = isDark ? '#FFFFFF' : '#111827';
+      mutedColor = isDark ? '#D1D5DB' : '#4B5563';
+      headingColor = bodyColor;
+    } else if (mode === 'muted-mix') {
+      bodyColor = autoColors.textMain;
+      mutedColor = autoColors.textMuted;
+      headingColor = `color-mix(in srgb, ${autoColors.textMain} 70%, ${t.accentPrimary || '#E88D67'} 30%)`;
+    } else if (mode === 'manual') {
+      bodyColor = t.manualBodyColor || autoColors.textMain;
+      headingColor = t.manualHeadingColor || bodyColor;
+      mutedColor = `color-mix(in srgb, ${bodyColor} 68%, transparent)`;
+    }
+
+    t.textMain = bodyColor;
+    t.textMuted = mutedColor;
+
+    const root = document.documentElement;
+    root.style.setProperty('--text-main', bodyColor);
+    root.style.setProperty('--text-muted', mutedColor);
+    document.body.style.color = bodyColor;
+
+    document.querySelectorAll('h1, h2, h3, h4, .font-display').forEach(h => {
+      h.style.color = headingColor;
+    });
+
+    const manualWrap = document.getElementById('manual-font-color-wrap');
+    if (manualWrap) {
+      manualWrap.classList.toggle('opacity-50', mode !== 'manual');
+    }
+  }
+
+  window.previewBrandAndTypography = function() {
+    if (typeof appState === 'undefined') return;
+    const modeEl = document.getElementById('cfg-font-color-mode');
+    const brandEl = document.getElementById('cfg-brand-style');
+    const headEl = document.getElementById('cfg-font-heading-color');
+    const bodyEl = document.getElementById('cfg-font-body-color');
+
+    if (modeEl) appState.theme.fontColorMode = modeEl.value;
+    if (brandEl) appState.theme.brandStyle = brandEl.value;
+    if (headEl) appState.theme.manualHeadingColor = headEl.value;
+    if (bodyEl) appState.theme.manualBodyColor = bodyEl.value;
+
+    applyTypographyColors();
+    if (typeof applyBrandAndTypographyMode === 'function') applyBrandAndTypographyMode();
+    if (typeof saveState === 'function') saveState();
+  };
+
+  window.extractPaletteFromImage = function(e) {
+    const file = e && e.target && e.target.files ? e.target.files[0] : null;
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 64;
+        canvas.height = 64;
+        ctx.drawImage(img, 0, 0, 64, 64);
+        const data = ctx.getImageData(0, 0, 64, 64).data;
+        const buckets = new Map();
+        for (let i = 0; i < data.length; i += 16) {
+          if (data[i + 3] < 128) continue;
+          const r = Math.min(255, Math.round(data[i] / 32) * 32);
+          const g = Math.min(255, Math.round(data[i + 1] / 32) * 32);
+          const b = Math.min(255, Math.round(data[i + 2] / 32) * 32);
+          const key = `${r},${g},${b}`;
+          buckets.set(key, (buckets.get(key) || 0) + 1);
+        }
+        const sorted = [...buckets.entries()].sort((a, b) => b[1] - a[1]);
+        const toHex = (rgb) => '#' + rgb.split(',').map(n => Math.min(255, Number(n)).toString(16).padStart(2, '0')).join('');
+        const hexes = sorted.slice(0, 4).map(([k]) => toHex(k));
+        if (!hexes.length) return;
+
+        const dominantRgb = sorted[0][0].split(',').map(Number);
+        const isDark = (0.299 * dominantRgb[0] + 0.587 * dominantRgb[1] + 0.114 * dominantRgb[2]) < 128;
+
+        const satScore = (rgbStr) => {
+          const [r, g, b] = rgbStr.split(',').map(n => Number(n) / 255);
+          const max = Math.max(r, g, b), min = Math.min(r, g, b);
+          return max - min;
+        };
+        const vibrantBucket = [...sorted].sort((a, b) => satScore(b[0]) - satScore(a[0]))[0];
+        const accent = vibrantBucket ? toHex(vibrantBucket[0]) : hexes[0];
+
+        appState.theme.accentPrimary = accent;
+        appState.theme.neonColor = accent;
+        appState.theme.bgMain = isDark ? '#0F141A' : '#FAF7F2';
+        appState.theme.bgSurface = isDark ? '#18202A' : '#FFFFFF';
+        appState.theme.bgSubtle = isDark ? '#232D3B' : '#F2ECE3';
+        appState.theme.borderColor = isDark ? '#2E3A4B' : '#E7DDD0';
+        appState.theme.accentSoft = isDark ? 'rgba(255,255,255,0.10)' : '#FCECE4';
+        appState.theme.fontColorMode = 'auto';
+
+        const autoC = computeAutoTypographyColors(appState.theme.bgMain, appState.theme.bgSurface, accent);
+        appState.theme.textMain = autoC.textMain;
+        appState.theme.textMuted = autoC.textMuted;
+
+        const sw = document.getElementById('extracted-palette-swatches');
+        if (sw) {
+          sw.innerHTML = hexes.map(h => `<button type="button" onclick="applyExtractedSwatchAsAccent('${h}')" title="Usar ${h} como acento" class="w-5 h-5 rounded-full border border-black/25" style="background:${h}"></button>`).join('');
+        }
+
+        if (typeof saveState === 'function') saveState();
+        if (typeof applyThemeAndBrand === 'function') applyThemeAndBrand();
+        if (typeof renderStorefront === 'function') renderStorefront();
+        if (typeof renderAdminAll === 'function') renderAdminAll();
+        if (typeof showToast === 'function') showToast('Paleta extraída y aplicada automáticamente a toda la tienda', 'success');
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  window.applyExtractedSwatchAsAccent = function(hex) {
+    appState.theme.accentPrimary = hex;
+    appState.theme.neonColor = hex;
+    if (typeof saveState === 'function') saveState();
+    if (typeof applyThemeAndBrand === 'function') applyThemeAndBrand();
+    if (typeof renderStorefront === 'function') renderStorefront();
+    if (typeof renderAdminAll === 'function') renderAdminAll();
+    if (typeof showToast === 'function') showToast(`Acento actualizado a ${hex}`, 'success');
+  };
+
+  const origApplyPalettePreset = window.applyColorPalettePreset;
+  window.applyColorPalettePreset = function(preset) {
+    if (typeof origApplyPalettePreset === 'function') origApplyPalettePreset(preset);
+    if (typeof appState !== 'undefined') {
+      appState.theme.fontColorMode = 'auto';
+      const autoC = computeAutoTypographyColors(appState.theme.bgMain, appState.theme.bgSurface, appState.theme.accentPrimary);
+      appState.theme.textMain = autoC.textMain;
+      appState.theme.textMuted = autoC.textMuted;
+      if (typeof saveState === 'function') saveState();
+      if (typeof applyThemeAndBrand === 'function') applyThemeAndBrand();
+      if (typeof renderStorefront === 'function') renderStorefront();
+    }
+  };
+
+  const origApplyTheme = window.applyThemeAndBrand;
+  if (typeof origApplyTheme === 'function') {
+    window.applyThemeAndBrand = function() {
+      origApplyTheme();
+      applyTypographyColors();
+      if (typeof applyBrandAndTypographyMode === 'function') applyBrandAndTypographyMode();
+    };
+  }
+
+  function renderPerProductStatsTable() {
+    if (typeof appState === 'undefined') return;
+    const tbody = document.getElementById('admin-product-margins-tbody');
+    if (!tbody) return;
+
+    const validOrders = (appState.orders || []).filter(o => o.status !== 'CANCELADA');
+    const totalSalesAll = validOrders.reduce((acc, o) => acc + Number(o.totalUSD || 0), 0);
+    const badge = document.getElementById('admin-stats-total-sales-badge');
+    if (badge && typeof formatUSD === 'function') {
+      badge.textContent = `Ventas Totales: ${formatUSD(totalSalesAll)}`;
+    }
+
+    const statsMap = new Map();
+    (appState.products || []).forEach(p => {
+      statsMap.set(p.id, {
+        sku: p.sku,
+        name: p.name,
+        units: 0,
+        sales: 0,
+        cost: 0,
+        marginPct: Number(p.margin || 0),
+        pnl: 0
+      });
+    });
+
+    validOrders.forEach(o => {
+      (o.items || []).forEach(it => {
+        const key = it.productId || it.sku || it.name;
+        const current = statsMap.get(key) || {
+          sku: it.sku || 'SKU',
+          name: it.name || 'Artículo',
+          units: 0,
+          sales: 0,
+          cost: 0,
+          marginPct: 0,
+          pnl: 0
+        };
+        const qty = Number(it.qty || 1);
+        const price = Number(it.price || 0);
+        const cost = Number(it.cost || 0);
+        const lineSales = price * qty;
+        const lineCost = cost * qty;
+        current.units += qty;
+        current.sales += lineSales;
+        current.cost += lineCost;
+        current.pnl += (lineSales - lineCost);
+        statsMap.set(key, current);
+      });
+    });
+
+    const rows = [...statsMap.values()].map(r => {
+      const marginReal = r.sales > 0 ? ((r.pnl / r.sales) * 100) : r.marginPct;
+      const isLoss = r.pnl < 0;
+      const isProfit = r.pnl > 0;
+      const statusBadge = isLoss
+        ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">Pérdida</span>'
+        : isProfit
+          ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">Ganancia</span>'
+          : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold">Sin ventas</span>';
+      const pnlColor = isLoss ? 'text-rose-600' : isProfit ? 'text-emerald-600' : 'theme-text-muted';
+      const fmt = (v) => (typeof formatUSD === 'function' ? formatUSD(v) : '$' + Number(v || 0).toFixed(2));
+      return `
+        <tr>
+          <td class="py-2 pr-3 font-mono">${r.sku}</td>
+          <td class="py-2 pr-3 font-bold">${r.name}</td>
+          <td class="py-2 pr-3">${r.units}</td>
+          <td class="py-2 pr-3 font-semibold">${fmt(r.sales)}</td>
+          <td class="py-2 pr-3">${fmt(r.cost)}</td>
+          <td class="py-2 pr-3">${marginReal.toFixed(1)}%</td>
+          <td class="py-2 pr-3 font-bold ${pnlColor}">${isLoss ? '-' : ''}${fmt(Math.abs(r.pnl))}</td>
+          <td class="py-2 text-right">${statusBadge}</td>
+        </tr>
+      `;
+    });
+
+    tbody.innerHTML = rows.length ? rows.join('') : '<tr><td colspan="8" class="py-4 text-center theme-text-muted">Sin artículos para calcular.</td></tr>';
+  }
+
+  const origRenderAdmin = window.renderAdminAll;
+  if (typeof origRenderAdmin === 'function') {
+    window.renderAdminAll = function() {
+      origRenderAdmin();
+      const modeEl = document.getElementById('cfg-font-color-mode');
+      const headEl = document.getElementById('cfg-font-heading-color');
+      const bodyEl = document.getElementById('cfg-font-body-color');
+      if (modeEl) modeEl.value = appState.theme.fontColorMode || 'auto';
+      if (headEl) headEl.value = appState.theme.manualHeadingColor || appState.theme.textMain || '#2D2622';
+      if (bodyEl) bodyEl.value = appState.theme.manualBodyColor || appState.theme.textMain || '#2D2622';
+      applyTypographyColors();
+      renderPerProductStatsTable();
+    };
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => {
+      applyTypographyColors();
+      renderPerProductStatsTable();
+    }, 60);
+  });
+})();
+</script>
+
 </body>
 </html>
