@@ -165,7 +165,6 @@
           </div>
         </div>
 
-        <!-- Botón discreto de candado para entrar a Admin con clave -->
         <button type="button" id="admin-lock-btn" onclick="openAdminGate()" title="Acceso Administrador" class="p-2.5 rounded-2xl border theme-border theme-subtle hover:opacity-80 transition-all shrink-0 flex items-center gap-1.5 text-xs font-bold theme-text-muted">
           <i id="admin-lock-icon" data-lucide="lock" class="w-4 h-4"></i>
           <span id="admin-lock-label" class="hidden sm:inline">Admin</span>
@@ -361,7 +360,7 @@
       <div id="tracking-result-container" class="space-y-4"></div>
     </section>
 
-    <!-- VISTA 3: PANEL ADMINISTRADOR (PROTEGIDO CON CLAVE) -->
+    <!-- VISTA 3: PANEL ADMINISTRADOR COMPLETO (PROTEGIDO CON CLAVE) -->
     <section id="view-admin" data-section="admin" class="hidden animate-enter w-full" style="display: none; flex-direction: column; gap: 24px;">
       <div class="theme-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="flex items-center gap-3">
@@ -369,55 +368,100 @@
             <i data-lucide="shield-check" class="w-5 h-5"></i>
           </div>
           <div>
-            <h2 class="text-xl font-extrabold">Panel de Administración</h2>
-            <p class="text-xs theme-text-muted">Gestiona catálogo, órdenes, marca, tasa BCV y clave de acceso en un solo lugar.</p>
+            <h2 class="text-xl font-extrabold">Panel de Administración Completo</h2>
+            <p class="text-xs theme-text-muted">Estadísticas, órdenes, catálogo, diseño, tipografía, espaciados, asesoría directa, compartir, bot y respaldo.</p>
           </div>
         </div>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="switchTab('vitrina')" class="px-4 py-2 theme-btn theme-subtle border theme-border text-xs font-bold flex items-center gap-1.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="exportBackupJSON()" class="px-3.5 py-2 theme-btn theme-subtle border theme-border text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Exportar JSON
+          </button>
+          <label class="px-3.5 py-2 theme-btn theme-subtle border theme-border text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Importar JSON
+            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+          </label>
+          <button type="button" onclick="switchTab('vitrina')" class="px-3.5 py-2 theme-btn theme-subtle border theme-border text-xs font-bold flex items-center gap-1.5">
             <i data-lucide="eye" class="w-3.5 h-3.5"></i> Ver Tienda
           </button>
-          <button type="button" onclick="logoutAdmin()" class="px-4 py-2 theme-btn bg-rose-600 text-white text-xs font-bold flex items-center gap-1.5 hover:bg-rose-700">
+          <button type="button" onclick="logoutAdmin()" class="px-3.5 py-2 theme-btn bg-rose-600 text-white text-xs font-bold flex items-center gap-1.5 hover:bg-rose-700">
             <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Cerrar Sesión
           </button>
         </div>
       </div>
 
       <!-- KPIs -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="grid grid-cols-2 lg:grid-cols-6 gap-3.5">
         <div class="theme-card p-4">
-          <span class="text-[11px] font-bold uppercase tracking-wider theme-text-muted">Ventas Totales</span>
-          <p id="admin-kpi-sales" class="text-2xl font-extrabold mt-1">$0.00</p>
+          <span class="text-[10px] font-bold uppercase tracking-wider theme-text-muted">Ventas Totales</span>
+          <p id="admin-kpi-sales" class="text-xl font-extrabold mt-1">$0.00</p>
         </div>
         <div class="theme-card p-4">
-          <span class="text-[11px] font-bold uppercase tracking-wider theme-text-muted">Ganancia Neta</span>
-          <p id="admin-kpi-profit" class="text-2xl font-extrabold mt-1 text-emerald-600">$0.00</p>
+          <span class="text-[10px] font-bold uppercase tracking-wider theme-text-muted">Ganancia Neta</span>
+          <p id="admin-kpi-profit" class="text-xl font-extrabold mt-1 text-emerald-600">$0.00</p>
         </div>
         <div class="theme-card p-4">
-          <span class="text-[11px] font-bold uppercase tracking-wider theme-text-muted">Órdenes Activas</span>
-          <p id="admin-kpi-orders" class="text-2xl font-extrabold mt-1">0</p>
+          <span class="text-[10px] font-bold uppercase tracking-wider theme-text-muted">Órdenes Activas</span>
+          <p id="admin-kpi-orders" class="text-xl font-extrabold mt-1">0</p>
         </div>
         <div class="theme-card p-4">
-          <span class="text-[11px] font-bold uppercase tracking-wider theme-text-muted">Calificación</span>
-          <p id="admin-kpi-stars" class="text-2xl font-extrabold mt-1">★ 5.0</p>
+          <span class="text-[10px] font-bold uppercase tracking-wider theme-text-muted">Visitas Tienda</span>
+          <p id="admin-kpi-views" class="text-xl font-extrabold mt-1">0</p>
+        </div>
+        <div class="theme-card p-4">
+          <span class="text-[10px] font-bold uppercase tracking-wider theme-text-muted">Calificación</span>
+          <p id="admin-kpi-stars" class="text-xl font-extrabold mt-1">★ 5.0</p>
+        </div>
+        <div class="theme-card p-4">
+          <span class="text-[10px] font-bold uppercase tracking-wider theme-text-muted">Stock Crítico</span>
+          <p id="admin-kpi-lowstock" class="text-xl font-extrabold mt-1 text-amber-600">0</p>
         </div>
       </div>
 
       <!-- Subpestañas Admin -->
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-        <button type="button" data-admintab="productos" onclick="switchAdminSubtab('productos')" class="admin-subtab active px-4 py-2.5 rounded-2xl border theme-border theme-surface text-xs font-bold whitespace-nowrap flex items-center gap-1.5">
+        <button type="button" data-admintab="stats" onclick="switchAdminSubtab('stats')" class="admin-subtab active px-4 py-2.5 rounded-2xl border theme-border theme-surface text-xs font-bold whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Estadísticas y Reseñas
+        </button>
+        <button type="button" data-admintab="productos" onclick="switchAdminSubtab('productos')" class="admin-subtab px-4 py-2.5 rounded-2xl border theme-border theme-surface text-xs font-bold whitespace-nowrap flex items-center gap-1.5">
           <i data-lucide="package" class="w-4 h-4"></i> Productos
         </button>
         <button type="button" data-admintab="ordenes" onclick="switchAdminSubtab('ordenes')" class="admin-subtab px-4 py-2.5 rounded-2xl border theme-border theme-surface text-xs font-bold whitespace-nowrap flex items-center gap-1.5">
           <i data-lucide="shopping-cart" class="w-4 h-4"></i> Órdenes
         </button>
-        <button type="button" data-admintab="config" onclick="switchAdminSubtab('config')" class="admin-subtab px-4 py-2.5 rounded-2xl border theme-border theme-surface text-xs font-bold whitespace-nowrap flex items-center gap-1.5">
-          <i data-lucide="settings" class="w-4 h-4"></i> Marca y Configuración
+        <button type="button" data-admintab="diseno" onclick="switchAdminSubtab('diseno')" class="admin-subtab px-4 py-2.5 rounded-2xl border theme-border theme-surface text-xs font-bold whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="palette" class="w-4 h-4"></i> Marca, Colores y Diseño
+        </button>
+        <button type="button" data-admintab="canales" onclick="switchAdminSubtab('canales')" class="admin-subtab px-4 py-2.5 rounded-2xl border theme-border theme-surface text-xs font-bold whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="share-2" class="w-4 h-4"></i> Compartir, Asesoría y BCV
+        </button>
+        <button type="button" data-admintab="bot" onclick="switchAdminSubtab('bot')" class="admin-subtab px-4 py-2.5 rounded-2xl border theme-border theme-surface text-xs font-bold whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="bot" class="w-4 h-4"></i> Bot Asesor y Seguridad
         </button>
       </div>
 
-      <!-- Subtab: Productos -->
-      <div id="admintab-productos" class="theme-card p-5 sm:p-6 space-y-5">
+      <!-- SUBTAB 1: ESTADÍSTICAS Y RESEÑAS -->
+      <div id="admintab-stats" class="space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="theme-card p-5 space-y-3">
+            <h3 class="text-sm font-bold">Ventas por Categoría (USD)</h3>
+            <div id="admin-category-bars" class="space-y-2.5 text-xs"></div>
+          </div>
+          <div class="theme-card p-5 space-y-3">
+            <h3 class="text-sm font-bold">Estado de Órdenes</h3>
+            <div id="admin-order-status-bars" class="space-y-2.5 text-xs"></div>
+          </div>
+        </div>
+        <div class="theme-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold">Valoraciones y Comentarios de Clientes</h3>
+            <button type="button" onclick="clearReviews()" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold">Limpiar reseñas</button>
+          </div>
+          <div id="admin-reviews-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- SUBTAB 2: PRODUCTOS -->
+      <div id="admintab-productos" class="hidden theme-card p-5 sm:p-6 space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <h3 class="text-base font-bold">Catálogo de Productos</h3>
           <button type="button" onclick="openProductEditor()" class="px-4 py-2 theme-btn theme-accent-bg text-xs font-bold flex items-center gap-1.5 w-fit">
@@ -444,50 +488,122 @@
         </div>
       </div>
 
-      <!-- Subtab: Órdenes -->
+      <!-- SUBTAB 3: ÓRDENES -->
       <div id="admintab-ordenes" class="hidden theme-card p-5 sm:p-6 space-y-4">
         <h3 class="text-base font-bold">Órdenes Registradas</h3>
         <div id="admin-orders-list" class="space-y-3"></div>
       </div>
 
-      <!-- Subtab: Config -->
-      <div id="admintab-config" class="hidden theme-card p-5 sm:p-6 space-y-6">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="space-y-1.5">
-            <label class="text-xs font-bold theme-text-muted">Nombre de la tienda</label>
-            <input id="cfg-store-name" type="text" class="w-full px-3.5 py-2.5 theme-subtle border theme-border rounded-xl text-xs" />
+      <!-- SUBTAB 4: MARCA, COLORES Y DISEÑO -->
+      <div id="admintab-diseno" class="hidden theme-card p-5 sm:p-6 space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+          <div>
+            <label class="font-bold theme-text-muted">Nombre de la tienda</label>
+            <input id="cfg-store-name" type="text" class="w-full mt-1 px-3.5 py-2.5 theme-subtle border theme-border rounded-xl" />
           </div>
-          <div class="space-y-1.5">
-            <label class="text-xs font-bold theme-text-muted">Eslogan</label>
-            <input id="cfg-tagline" type="text" class="w-full px-3.5 py-2.5 theme-subtle border theme-border rounded-xl text-xs" />
+          <div>
+            <label class="font-bold theme-text-muted">Eslogan</label>
+            <input id="cfg-tagline" type="text" class="w-full mt-1 px-3.5 py-2.5 theme-subtle border theme-border rounded-xl" />
           </div>
-          <div class="space-y-1.5">
-            <label class="text-xs font-bold theme-text-muted">Tasa de Cambio Manual (Bs. / USD)</label>
-            <input id="cfg-exchange-rate" type="number" step="0.01" class="w-full px-3.5 py-2.5 theme-subtle border theme-border rounded-xl text-xs" />
+          <div>
+            <label class="font-bold theme-text-muted">Ícono de marca (Lucide)</label>
+            <input id="cfg-brand-icon" type="text" class="w-full mt-1 px-3.5 py-2.5 theme-subtle border theme-border rounded-xl" />
           </div>
-          <div class="space-y-1.5">
-            <label class="text-xs font-bold theme-text-muted">WhatsApp de Ventas (ej: 584120000000)</label>
-            <input id="cfg-whatsapp" type="text" class="w-full px-3.5 py-2.5 theme-subtle border theme-border rounded-xl text-xs" />
+          <div class="md:col-span-2">
+            <label class="font-bold theme-text-muted">Título Principal (Hero)</label>
+            <input id="cfg-hero-title" type="text" class="w-full mt-1 px-3.5 py-2.5 theme-subtle border theme-border rounded-xl" />
           </div>
-          <div class="space-y-1.5 md:col-span-2">
-            <label class="text-xs font-bold theme-text-muted">Título Principal (Hero)</label>
-            <input id="cfg-hero-title" type="text" class="w-full px-3.5 py-2.5 theme-subtle border theme-border rounded-xl text-xs" />
+          <div>
+            <label class="font-bold theme-text-muted">Tamaño Logo (px)</label>
+            <input id="cfg-logo-size" type="number" min="32" max="96" class="w-full mt-1 px-3.5 py-2.5 theme-subtle border theme-border rounded-xl" />
           </div>
-          <div class="space-y-1.5 md:col-span-2">
-            <label class="text-xs font-bold theme-text-muted">Datos Pago Móvil / Transferencia</label>
-            <input id="cfg-pago-movil" type="text" class="w-full px-3.5 py-2.5 theme-subtle border theme-border rounded-xl text-xs" />
+          <div class="md:col-span-3">
+            <label class="font-bold theme-text-muted">Subtítulo / Pill del Hero</label>
+            <input id="cfg-hero-pill" type="text" class="w-full mt-1 px-3.5 py-2.5 theme-subtle border theme-border rounded-xl" />
           </div>
-          <div class="space-y-1.5">
-            <label class="text-xs font-bold theme-text-muted">Color de Acento</label>
-            <input id="cfg-accent-color" type="color" class="w-full h-10 p-1 theme-subtle border theme-border rounded-xl cursor-pointer" />
+          <div>
+            <label class="font-bold theme-text-muted">Color de Fondo</label>
+            <input id="cfg-bg-main" type="color" class="w-full mt-1 h-10 p-1 theme-subtle border theme-border rounded-xl cursor-pointer" />
           </div>
-          <div class="space-y-1.5">
-            <label class="text-xs font-bold theme-text-muted">Nueva Clave de Administrador</label>
-            <input id="cfg-admin-pin" type="password" placeholder="Dejar vacío para mantener la actual" class="w-full px-3.5 py-2.5 theme-subtle border theme-border rounded-xl text-xs" />
+          <div>
+            <label class="font-bold theme-text-muted">Color Superficie</label>
+            <input id="cfg-bg-surface" type="color" class="w-full mt-1 h-10 p-1 theme-subtle border theme-border rounded-xl cursor-pointer" />
+          </div>
+          <div>
+            <label class="font-bold theme-text-muted">Color de Acento</label>
+            <input id="cfg-accent-color" type="color" class="w-full mt-1 h-10 p-1 theme-subtle border theme-border rounded-xl cursor-pointer" />
+          </div>
+          <div>
+            <label class="font-bold theme-text-muted">Radio Tarjetas (px)</label>
+            <input id="cfg-radius-card" type="number" min="8" max="40" class="w-full mt-1 px-3.5 py-2.5 theme-subtle border theme-border rounded-xl" />
+          </div>
+          <div>
+            <label class="font-bold theme-text-muted">Separación Grilla (px)</label>
+            <input id="cfg-grid-gap" type="number" min="12" max="48" class="w-full mt-1 px-3.5 py-2.5 theme-subtle border theme-border rounded-xl" />
+          </div>
+          <div>
+            <label class="font-bold theme-text-muted">Tamaño Título Hero (px)</label>
+            <input id="cfg-title-size" type="number" min="22" max="48" class="w-full mt-1 px-3.5 py-2.5 theme-subtle border theme-border rounded-xl" />
           </div>
         </div>
-        <div class="flex flex-wrap items-center gap-3 pt-2 border-t theme-border">
-          <button type="button" onclick="saveAdminConfig()" class="px-5 py-2.5 theme-btn theme-accent-bg text-xs font-bold">Guardar Cambios</button>
+        <div class="flex flex-wrap gap-3 pt-2 border-t theme-border">
+          <button type="button" onclick="saveAdminConfig()" class="px-5 py-2.5 theme-btn theme-accent-bg text-xs font-bold">Guardar Marca y Diseño</button>
+          <button type="button" onclick="resetThemeDefaults()" class="px-4 py-2.5 theme-btn theme-subtle border theme-border text-xs font-bold">Restaurar paleta cálida</button>
+        </div>
+      </div>
+
+      <!-- SUBTAB 5: COMPARTIR, ASESORÍA Y BCV -->
+      <div id="admintab-canales" class="hidden theme-card p-5 sm:p-6 space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div>
+            <label class="font-bold theme-text-muted">Tasa de Cambio Manual (Bs. / USD)</label>
+            <input id="cfg-exchange-rate" type="number" step="0.01" class="w-full mt-1 px-3.5 py-2.5 theme-subtle border theme-border rounded-xl" />
+          </div>
+          <div>
+            <label class="font-bold theme-text-muted">WhatsApp de Ventas (ej: 584120000000)</label>
+            <input id="cfg-whatsapp" type="text" class="w-full mt-1 px-3.5 py-2.5 theme-subtle border theme-border rounded-xl" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="font-bold theme-text-muted">Mensaje de Asesoría Directa</label>
+            <input id="cfg-advisory-msg" type="text" class="w-full mt-1 px-3.5 py-2.5 theme-subtle border theme-border rounded-xl" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="font-bold theme-text-muted">Mensaje al Compartir Tienda</label>
+            <input id="cfg-share-msg" type="text" class="w-full mt-1 px-3.5 py-2.5 theme-subtle border theme-border rounded-xl" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="font-bold theme-text-muted">Datos Pago Móvil / Transferencia</label>
+            <input id="cfg-pago-movil" type="text" class="w-full mt-1 px-3.5 py-2.5 theme-subtle border theme-border rounded-xl" />
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-3 pt-2 border-t theme-border">
+          <button type="button" onclick="saveAdminConfig()" class="px-5 py-2.5 theme-btn theme-accent-bg text-xs font-bold">Guardar Canales y BCV</button>
+          <button type="button" onclick="fetchOfficialBCVRate(true)" class="px-4 py-2.5 theme-btn theme-subtle border theme-border text-xs font-bold">Sincronizar BCV ahora</button>
+        </div>
+      </div>
+
+      <!-- SUBTAB 6: BOT ASESOR Y SEGURIDAD -->
+      <div id="admintab-bot" class="hidden theme-card p-5 sm:p-6 space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+          <div>
+            <label class="font-bold theme-text-muted">Nombre del Bot Asesor</label>
+            <input id="cfg-bot-name" type="text" class="w-full mt-1 px-3.5 py-2.5 theme-subtle border theme-border rounded-xl" />
+          </div>
+          <div>
+            <label class="font-bold theme-text-muted">Nueva Clave de Administrador</label>
+            <input id="cfg-admin-pin" type="password" placeholder="Dejar vacío para mantener la actual" class="w-full mt-1 px-3.5 py-2.5 theme-subtle border theme-border rounded-xl" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="font-bold theme-text-muted">Mensaje de Bienvenida del Bot</label>
+            <textarea id="cfg-bot-welcome" rows="2" class="w-full mt-1 px-3.5 py-2.5 theme-subtle border theme-border rounded-xl"></textarea>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="cfg-bot-enabled" type="checkbox" class="w-4 h-4" />
+            <label for="cfg-bot-enabled" class="font-semibold">Mostrar Bot Asesor flotante</label>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-3 pt-2 border-t theme-border">
+          <button type="button" onclick="saveAdminConfig()" class="px-5 py-2.5 theme-btn theme-accent-bg text-xs font-bold">Guardar Bot y Seguridad</button>
           <button type="button" onclick="resetDemoData()" class="px-4 py-2.5 theme-btn theme-subtle border theme-border text-xs font-bold text-rose-600">Restaurar datos por defecto</button>
         </div>
       </div>
@@ -667,7 +783,7 @@
       theme: {
         bgMain: '#FAF6F1', bgSurface: '#FFFFFF', bgSubtle: '#F4EDE4', borderColor: '#E7DDD0',
         textMain: '#2D2622', textMuted: '#6E635C', accentPrimary: '#E88D67', accentSoft: '#FCECE4', accentText: '#FFFFFF',
-        brandIcon: 'sparkles', logoImage: '', logoSize: 52,
+        brandIcon: 'sparkles', logoImage: '', logoSize: 52, radiusCard: 22, gridGap: 24, titleHeadingSize: 32,
         heroPillText: 'Stock verificado antes de pagar • Entregas coordinadas en Maracay y envíos nacionales'
       },
       config: {
@@ -718,7 +834,7 @@
         { id: 'p8', sku: 'GAN-65W', name: 'Cargador Rápido GaN 65W Multipuerto (2x USB-C + USB-A)', category: 'Gadgets', badge: 'Stock verificado', stock: 19, cost: 14.00, margin: 35, active: true, images: [makeProductIllustration('#FAF6F1', '#E59577', 'charger', 'CARGADOR GAN 65W')], specs: ['Tecnología GaN compacta', 'Carga laptops y móviles'] }
       ],
       orders: [
-        { id: 'ORD-1001', date: '13 Dic, 10:15 AM', customerName: 'Carlos Mendoza', customerPhone: '0414-5551234', customerId: 'V-18452910', address: 'Av. Las Delicias, Torre Empresarial', items: [{ productId: 'p1', sku: 'EP-300W', name: 'Estación de Energía Portátil 300Wh / 300W Onda Pura', qty: 1, price: 220.00, cost: 180.00 }], subtotal: 220.00, totalUSD: 220.00, exchangeRate: 48.50, totalBs: 10670.00, totalCost: 180.00, netProfit: 40.00, status: 'ENTREGADA', paymentRef: 'PM-992831' }
+        { id: 'ORD-1001', date: '13 Dic, 10:15 AM', customerName: 'Carlos Mendoza', customerPhone: '0414-5551234', customerId: 'V-18452910', address: 'Av. Las Delicias, Torre Empresarial', items: [{ productId: 'p1', sku: 'EP-300W', name: 'Estación de Energía Portátil 300Wh / 300W Onda Pura', category: 'Respaldo Energético', qty: 1, price: 220.00, cost: 180.00 }], subtotal: 220.00, totalUSD: 220.00, exchangeRate: 48.50, totalBs: 10670.00, totalCost: 180.00, netProfit: 40.00, status: 'ENTREGADA', paymentRef: 'PM-992831' }
       ]
     };
 
@@ -787,6 +903,38 @@
       setTimeout(() => d.remove(), 3200);
     }
 
+    /* ======== RESPALDO JSON ======== */
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `aureatech-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Respaldo JSON exportado', 'success');
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          appState = { ...DEFAULT_STATE, ...parsed, theme: { ...DEFAULT_STATE.theme, ...(parsed.theme || {}) }, config: { ...DEFAULT_STATE.config, ...(parsed.config || {}) } };
+          saveState();
+          applyThemeAndBrand();
+          renderStorefront();
+          renderAdminAll();
+          showToast('Respaldo JSON importado', 'success');
+        } catch (err) {
+          showToast('Archivo JSON inválido', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
     /* ======== ACCESO ADMIN CON CLAVE ======== */
     function updateAdminUIState() {
       const navBtn = document.getElementById('nav-desktop-admin');
@@ -802,10 +950,7 @@
     }
 
     function openAdminGate() {
-      if (isAdminAuthenticated) {
-        switchTab('admin');
-        return;
-      }
+      if (isAdminAuthenticated) { switchTab('admin'); return; }
       const m = document.getElementById('admin-login-modal');
       const err = document.getElementById('admin-login-error');
       const inp = document.getElementById('admin-login-input');
@@ -823,8 +968,7 @@
     function submitAdminLogin(e) {
       e.preventDefault();
       const val = document.getElementById('admin-login-input')?.value || '';
-      const validPass = appState.adminPassword || DEFAULT_ADMIN_PASS;
-      if (val === validPass) {
+      if (val === (appState.adminPassword || DEFAULT_ADMIN_PASS)) {
         isAdminAuthenticated = true;
         sessionStorage.setItem('aureatech_admin_auth', '1');
         closeAdminLoginModal();
@@ -846,10 +990,7 @@
 
     /* ======== NAVEGACIÓN PRINCIPAL ======== */
     function switchTab(tabName) {
-      if (tabName === 'admin' && !isAdminAuthenticated) {
-        openAdminGate();
-        return;
-      }
+      if (tabName === 'admin' && !isAdminAuthenticated) { openAdminGate(); return; }
       const normalized = ['vitrina', 'ordenes', 'admin'].includes(tabName) ? tabName : 'vitrina';
       appState.activeTab = normalized;
       ['vitrina', 'ordenes', 'admin'].forEach(k => {
@@ -868,7 +1009,7 @@
 
     /* ======== PANEL ADMIN ======== */
     function switchAdminSubtab(name) {
-      ['productos', 'ordenes', 'config'].forEach(k => {
+      ['stats', 'productos', 'ordenes', 'diseno', 'canales', 'bot'].forEach(k => {
         document.getElementById(`admintab-${k}`)?.classList.toggle('hidden', k !== name);
       });
       document.querySelectorAll('.admin-subtab[data-admintab]').forEach(btn => {
@@ -878,14 +1019,53 @@
     }
 
     function renderAdminAll() {
-      const sales = appState.orders.filter(o => o.status !== 'CANCELADA').reduce((a, o) => a + Number(o.totalUSD || 0), 0);
-      const profit = appState.orders.filter(o => o.status !== 'CANCELADA').reduce((a, o) => a + Number(o.netProfit || 0), 0);
+      const validOrders = appState.orders.filter(o => o.status !== 'CANCELADA');
+      const sales = validOrders.reduce((a, o) => a + Number(o.totalUSD || 0), 0);
+      const profit = validOrders.reduce((a, o) => a + Number(o.netProfit || 0), 0);
       const activeOrders = appState.orders.filter(o => !['ENTREGADA', 'CANCELADA'].includes(o.status)).length;
+      const lowStock = appState.products.filter(p => Number(p.stock || 0) <= 10).length;
       const stats = getExperienceRatingStats();
+
       setText('admin-kpi-sales', formatUSD(sales));
       setText('admin-kpi-profit', formatUSD(profit));
       setText('admin-kpi-orders', String(activeOrders));
+      setText('admin-kpi-views', String(appState.analytics.pageViews || 0));
       setText('admin-kpi-stars', `★ ${stats.avg.toFixed(1)}`);
+      setText('admin-kpi-lowstock', String(lowStock));
+
+      // Barras por categoría
+      const catTotals = {};
+      validOrders.forEach(o => (o.items || []).forEach(it => {
+        const prod = appState.products.find(p => p.id === it.productId);
+        const cat = it.category || prod?.category || 'General';
+        catTotals[cat] = (catTotals[cat] || 0) + Number(it.price || 0) * Number(it.qty || 1);
+      }));
+      const maxCat = Math.max(1, ...Object.values(catTotals));
+      setHTML('admin-category-bars', Object.keys(catTotals).length ? Object.entries(catTotals).map(([cat, val]) => `
+        <div class="space-y-1">
+          <div class="flex justify-between"><span class="font-semibold">${cat}</span><span>${formatUSD(val)}</span></div>
+          <div class="h-2 rounded-full theme-subtle overflow-hidden"><div class="h-full theme-accent-bg" style="width:${Math.round((val/maxCat)*100)}%"></div></div>
+        </div>
+      `).join('') : '<p class="theme-text-muted">Sin ventas registradas aún.</p>');
+
+      // Barras por estado de orden
+      const statusCounts = {};
+      ORDER_STATUSES.forEach(s => statusCounts[s] = appState.orders.filter(o => o.status === s).length);
+      const maxSt = Math.max(1, ...Object.values(statusCounts));
+      setHTML('admin-order-status-bars', Object.entries(statusCounts).map(([st, cnt]) => `
+        <div class="space-y-1">
+          <div class="flex justify-between"><span class="font-mono">${st}</span><span class="font-bold">${cnt}</span></div>
+          <div class="h-2 rounded-full theme-subtle overflow-hidden"><div class="h-full bg-emerald-600" style="width:${Math.round((cnt/maxSt)*100)}%"></div></div>
+        </div>
+      `).join(''));
+
+      // Reseñas
+      setHTML('admin-reviews-list', stats.reviews.length ? stats.reviews.map(r => `
+        <div class="p-3.5 rounded-2xl theme-subtle border theme-border space-y-1">
+          <div class="flex justify-between font-bold"><span>${'★'.repeat(r.stars)} (${r.stars}/5)</span><span class="theme-text-muted">${r.date}</span></div>
+          <p class="theme-text-muted">${r.comment}</p>
+        </div>
+      `).join('') : '<p class="theme-text-muted">Sin reseñas.</p>');
 
       // Tabla productos
       setHTML('admin-products-tbody', appState.products.map(p => {
@@ -898,7 +1078,7 @@
             <td class="py-2.5 pr-3">${formatUSD(p.cost)}</td>
             <td class="py-2.5 pr-3">${p.margin}%</td>
             <td class="py-2.5 pr-3 font-bold">${formatUSD(pvp)}</td>
-            <td class="py-2.5 pr-3">${p.stock}</td>
+            <td class="py-2.5 pr-3 ${Number(p.stock)<=10 ? 'text-amber-600 font-bold' : ''}">${p.stock}</td>
             <td class="py-2.5 pr-3">${p.active ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">Visible</span>' : '<span class="px-2 py-0.5 rounded-full bg-gray-200 text-gray-600 font-bold">Oculto</span>'}</td>
             <td class="py-2.5 text-right whitespace-nowrap space-x-1">
               <button type="button" onclick="openProductEditor('${p.id}')" class="px-2.5 py-1 rounded-lg theme-subtle border theme-border font-bold">Editar</button>
@@ -913,7 +1093,7 @@
         <div class="p-4 rounded-2xl theme-subtle border theme-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <div class="space-y-1">
             <p class="font-bold text-sm">#${o.id} • ${o.customerName} (${o.customerPhone})</p>
-            <p class="theme-text-muted">${o.address} • Total: <strong>${formatUSD(o.totalUSD)}</strong> (${formatBs(o.totalUSD)})</p>
+            <p class="theme-text-muted">${o.address} • Total: <strong>${formatUSD(o.totalUSD)}</strong> (${formatBs(o.totalUSD)}) • Ganancia: <span class="text-emerald-600 font-bold">${formatUSD(o.netProfit)}</span></p>
           </div>
           <div class="flex items-center gap-2">
             <select onchange="updateOrderStatus('${o.id}', this.value)" class="px-3 py-2 theme-surface border theme-border rounded-xl font-bold">
@@ -923,16 +1103,49 @@
         </div>
       `).join('') : '<p class="text-xs theme-text-muted">No hay órdenes todavía.</p>');
 
-      // Config inputs
+      // Inputs Config
       const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
       setVal('cfg-store-name', appState.config.storeName || '');
       setVal('cfg-tagline', appState.config.tagline || '');
+      setVal('cfg-brand-icon', appState.theme.brandIcon || 'sparkles');
+      setVal('cfg-hero-title', appState.config.heroTitle || '');
+      setVal('cfg-hero-pill', appState.theme.heroPillText || '');
+      setVal('cfg-logo-size', appState.theme.logoSize || 52);
+      setVal('cfg-bg-main', appState.theme.bgMain || '#FAF6F1');
+      setVal('cfg-bg-surface', appState.theme.bgSurface || '#FFFFFF');
+      setVal('cfg-accent-color', appState.theme.accentPrimary || '#E88D67');
+      setVal('cfg-radius-card', appState.theme.radiusCard || 22);
+      setVal('cfg-grid-gap', appState.theme.gridGap || 24);
+      setVal('cfg-title-size', appState.theme.titleHeadingSize || 32);
+
       setVal('cfg-exchange-rate', appState.config.exchangeRate || 48.5);
       setVal('cfg-whatsapp', appState.config.whatsapp || '');
-      setVal('cfg-hero-title', appState.config.heroTitle || '');
+      setVal('cfg-advisory-msg', appState.config.directAdvisory?.message || '');
+      setVal('cfg-share-msg', appState.config.shareMessage || '');
       setVal('cfg-pago-movil', appState.config.pagoMovil || '');
-      setVal('cfg-accent-color', appState.theme.accentPrimary || '#E88D67');
+
+      setVal('cfg-bot-name', appState.bot.name || '');
+      setVal('cfg-bot-welcome', appState.bot.welcomeMessage || '');
       setVal('cfg-admin-pin', '');
+      const botChk = document.getElementById('cfg-bot-enabled');
+      if (botChk) botChk.checked = appState.bot.enabled !== false;
+    }
+
+    function clearReviews() {
+      if (!confirm('¿Eliminar todas las valoraciones de clientes?')) return;
+      appState.experienceRating.reviews = [];
+      saveState();
+      renderStoreRatingWidget();
+      renderAdminAll();
+      showToast('Reseñas eliminadas', 'info');
+    }
+
+    function resetThemeDefaults() {
+      appState.theme = { ...DEFAULT_STATE.theme };
+      saveState();
+      applyThemeAndBrand();
+      renderAdminAll();
+      showToast('Paleta cálida restaurada', 'success');
     }
 
     function openProductEditor(id = null) {
@@ -996,30 +1209,41 @@
 
     function updateOrderStatus(orderId, newStatus) {
       const o = appState.orders.find(x => x.id === orderId);
-      if (o) {
-        o.status = newStatus;
-        saveState();
-        renderAdminAll();
-        showToast(`Orden #${orderId} → ${newStatus}`, 'success');
-      }
+      if (o) { o.status = newStatus; saveState(); renderAdminAll(); showToast(`Orden #${orderId} → ${newStatus}`, 'success'); }
     }
 
     function saveAdminConfig() {
-      appState.config.storeName = document.getElementById('cfg-store-name').value.trim() || appState.config.storeName;
-      appState.config.tagline = document.getElementById('cfg-tagline').value.trim();
-      const newRate = Number(document.getElementById('cfg-exchange-rate').value);
+      const getVal = (id) => document.getElementById(id)?.value;
+      appState.config.storeName = (getVal('cfg-store-name') || '').trim() || appState.config.storeName;
+      appState.config.tagline = (getVal('cfg-tagline') || '').trim();
+      appState.theme.brandIcon = (getVal('cfg-brand-icon') || 'sparkles').trim();
+      appState.config.heroTitle = (getVal('cfg-hero-title') || '').trim();
+      appState.theme.heroPillText = (getVal('cfg-hero-pill') || '').trim();
+      appState.theme.logoSize = Number(getVal('cfg-logo-size')) || 52;
+      appState.theme.bgMain = getVal('cfg-bg-main') || '#FAF6F1';
+      appState.theme.bgSurface = getVal('cfg-bg-surface') || '#FFFFFF';
+      appState.theme.accentPrimary = getVal('cfg-accent-color') || '#E88D67';
+      appState.theme.radiusCard = Number(getVal('cfg-radius-card')) || 22;
+      appState.theme.gridGap = Number(getVal('cfg-grid-gap')) || 24;
+      appState.theme.titleHeadingSize = Number(getVal('cfg-title-size')) || 32;
+
+      const newRate = Number(getVal('cfg-exchange-rate'));
       if (newRate > 0) {
         appState.config.exchangeRate = newRate;
         appState.config.bcvSource = 'Manual Admin';
         appState.config.bcvUpdatedAt = new Date().toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
       }
-      appState.config.whatsapp = document.getElementById('cfg-whatsapp').value.trim();
+      appState.config.whatsapp = (getVal('cfg-whatsapp') || '').trim();
       appState.config.directAdvisory.target = appState.config.whatsapp;
-      appState.config.heroTitle = document.getElementById('cfg-hero-title').value.trim();
-      appState.config.pagoMovil = document.getElementById('cfg-pago-movil').value.trim();
-      appState.theme.accentPrimary = document.getElementById('cfg-accent-color').value || '#E88D67';
+      appState.config.directAdvisory.message = (getVal('cfg-advisory-msg') || '').trim();
+      appState.config.shareMessage = (getVal('cfg-share-msg') || '').trim();
+      appState.config.pagoMovil = (getVal('cfg-pago-movil') || '').trim();
 
-      const newPin = document.getElementById('cfg-admin-pin').value.trim();
+      appState.bot.name = (getVal('cfg-bot-name') || '').trim() || appState.bot.name;
+      appState.bot.welcomeMessage = (getVal('cfg-bot-welcome') || '').trim() || appState.bot.welcomeMessage;
+      appState.bot.enabled = !!document.getElementById('cfg-bot-enabled')?.checked;
+
+      const newPin = (getVal('cfg-admin-pin') || '').trim();
       if (newPin) appState.adminPassword = newPin;
 
       saveState();
@@ -1143,6 +1367,9 @@
         root.style.setProperty('--accent-primary', t.accentPrimary);
         root.style.setProperty('--accent-soft', t.accentSoft);
         root.style.setProperty('--accent-text', t.accentText);
+        root.style.setProperty('--radius-card', `${t.radiusCard || 22}px`);
+        root.style.setProperty('--grid-gap', `${t.gridGap || 24}px`);
+        root.style.setProperty('--title-heading-size', `${t.titleHeadingSize || 32}px`);
         const logoWrapper = document.getElementById('header-logo-wrapper');
         if (logoWrapper) {
           logoWrapper.style.width = `${t.logoSize || 52}px`;
@@ -1292,7 +1519,7 @@
         const p = appState.products.find(x => x.id === i.productId);
         const price = calculateSellingPrice(p.cost, p.margin);
         subtotal += price * i.qty; totalCost += p.cost * i.qty;
-        return { productId: p.id, sku: p.sku, name: p.name, qty: i.qty, price, cost: p.cost };
+        return { productId: p.id, sku: p.sku, name: p.name, category: p.category, qty: i.qty, price, cost: p.cost };
       });
       const order = {
         id: `ORD-${1001 + appState.orders.length}`,
