@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AureaTech VE — Tecnología, Energía y Oficina</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&family=Lora:wght@500;600;700&family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --bg-main: #FAF6F1;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F4EDE4;
+      --border-color: #E7DDD0;
+      --text-main: #2D2622;
+      --text-muted: #6E635C;
+      --accent-primary: #E88D67;
+      --accent-soft: #FCECE4;
+      --accent-text: #FFFFFF;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-heading: 'Plus Jakarta Sans', sans-serif;
+      --radius-card: 22px;
+      --radius-btn: 14px;
+      --line-height-global: 1.65;
+      --paragraph-gap: 14px;
+      --category-gap: 12px;
+      --category-pad-x: 18px;
+      --category-pad-y: 11px;
+      --grid-gap: 24px;
+      --section-gap: 36px;
+      --tier2-font-size: 13px;
+      --tier2-bubble-pad-x: 14px;
+      --tier2-bubble-pad-y: 8px;
+      --tier2-gap: 10px;
+      --tier2-bubble-radius: 16px;
+      --title-bubble-font-size: 12px;
+      --title-bubble-pad-x: 14px;
+      --title-bubble-pad-y: 6px;
+      --title-bubble-radius: 9999px;
+      --title-heading-size: 32px;
+      --title-gap: 14px;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      line-height: var(--line-height-global);
+      transition: background-color 0.25s ease, color 0.25s ease, line-height 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+      min-height: 100vh;
+    }
+
+    p, li { margin-bottom: var(--paragraph-gap); }
+    p:last-child, li:last-child { margin-bottom: 0; }
+    h1, h2, h3, h4, .font-display {
+      font-family: var(--font-heading);
+      line-height: calc(var(--line-height-global) * 0.78);
+    }
+
+    .editable-main-heading { font-size: clamp(22px, var(--title-heading-size), 44px); }
+    .theme-surface { background-color: var(--bg-surface); border-color: var(--border-color); }
+    .theme-subtle { background-color: var(--bg-subtle); border-color: var(--border-color); }
+    .theme-border { border-color: var(--border-color); }
+    .theme-text-muted { color: var(--text-muted); }
+    .theme-accent-bg { background-color: var(--accent-primary); color: var(--accent-text); }
+    .theme-accent-bg:hover { filter: brightness(0.95); }
+    .theme-accent-soft { background-color: var(--accent-soft); color: var(--text-main); }
+
+    .theme-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-card);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .theme-card:hover {
+      box-shadow: 0 12px 28px -10px rgba(45, 38, 34, 0.08);
+      border-color: var(--accent-primary);
+    }
+
+    .theme-btn { border-radius: var(--radius-btn); transition: all 0.18s ease; }
+    .theme-btn:active { transform: scale(0.97); }
+
+    .tier2-bubble {
+      font-size: var(--tier2-font-size);
+      padding: var(--tier2-bubble-pad-y) var(--tier2-bubble-pad-x);
+      border-radius: var(--tier2-bubble-radius);
+      transition: all 0.18s ease;
+    }
+
+    .editable-title-bubble {
+      font-size: var(--title-bubble-font-size);
+      padding: var(--title-bubble-pad-y) var(--title-bubble-pad-x);
+      border-radius: var(--title-bubble-radius);
+      transition: all 0.18s ease;
+    }
+
+    .bot-window-compact {
+      width: min(640px, calc(100vw - 32px));
+      max-height: min(460px, calc(100vh - 140px));
+      display: flex;
+      flex-direction: column;
+    }
+    .bot-window-compact .bot-messages-area {
+      min-height: 175px;
+      max-height: 225px;
+      overflow-y: auto;
+    }
+
+    .nav-btn.active {
+      background-color: var(--accent-primary);
+      color: var(--accent-text);
+      font-weight: 700;
+    }
+
+    .admin-subtab.active {
+      background-color: var(--accent-primary);
+      color: var(--accent-text);
+      font-weight: 700;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 9999px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-enter { animation: fadeSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes botFloatPulse {
+      0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 12px 24px -8px rgba(45, 38, 34, 0.22); }
+      50% { transform: translateY(-3px) scale(1.02); box-shadow: 0 18px 30px -8px rgba(45, 38, 34, 0.30); }
+    }
+    .animate-bot-invoked { animation: botFloatPulse 2.4s ease-in-out infinite; }
+    .bot-dock-hidden { opacity: 0; transform: translateY(18px) scale(0.92); pointer-events: none; }
+    .bot-dock-visible { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+  </style>
+</head>
+
+<body class="flex flex-col relative">
+  <div id="custom-bg-layer" class="fixed inset-0 -z-20 pointer-events-none transition-all duration-300"></div>
+  <div id="custom-bg-overlay" class="fixed inset-0 -z-10 pointer-events-none transition-opacity duration-300"></div>
+  <div id="toast-container" class="fixed top-4 right-4 z-[80] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 backdrop-blur-md border-b theme-border" style="background-color: color-mix(in srgb, var(--bg-surface) 92%, transparent);">
+    <div class="border-b theme-border" style="background-color: color-mix(in srgb, var(--bg-surface) 96%, transparent);">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 flex items-center justify-between gap-4">
+        <div id="header-brand-container" onclick="switchTab('vitrina')" class="flex items-center gap-4 cursor-pointer group min-w-0">
+          <div id="header-logo-wrapper" class="shrink-0 flex items-center justify-center overflow-hidden transition-transform group-hover:scale-[1.03]"></div>
+          <div id="header-text-wrapper" class="min-w-0">
+            <div id="header-title-row" class="flex items-center gap-2.5 flex-wrap">
+              <h1 id="header-store-name" class="text-xl sm:text-2xl font-extrabold tracking-tight leading-none">AureaTech VE</h1>
+              <span id="header-official-badge" class="editable-title-bubble text-[10px] font-bold uppercase tracking-wider theme-accent-soft">Oficial</span>
+            </div>
+            <p id="header-store-tagline" class="text-xs sm:text-sm theme-text-muted mt-1.5 leading-snug">Tecnología, Energía y Oficina</p>
+          </div>
+        </div>
+
+        <!-- Botón discreto de candado para entrar a Admin con clave -->
+        <button type="button" id="admin-lock-btn" onclick="openAdminGate()" title="Acceso Administrador" class="p-2.5 rounded-2xl border theme-border theme-subtle hover:opacity-80 transition-all shrink-0 flex items-center gap-1.5 text-xs font-bold theme-text-muted">
+          <i id="admin-lock-icon" data-lucide="lock" class="w-4 h-4"></i>
+          <span id="admin-lock-label" class="hidden sm:inline">Admin</span>
+        </button>
+      </div>
+    </div>
+
+    <div style="background-color: color-mix(in srgb, var(--bg-subtle) 65%, transparent);">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between flex-wrap" style="gap: var(--tier2-gap);">
+        <div class="flex items-center flex-wrap min-w-0" style="gap: var(--tier2-gap);">
+          <div id="share-store-dropdown-wrapper" class="relative shrink-0">
+            <button type="button" id="share-store-toggle-btn" onclick="toggleShareDropdown(event)" aria-expanded="false" class="tier2-bubble border theme-surface theme-border font-bold flex items-center gap-2 hover:opacity-90 transition-all shadow-2xs">
+              <i data-lucide="share-2" class="w-4 h-4"></i>
+              <span id="tier2-label-share">Compartir tienda</span>
+              <i id="share-chevron-icon" data-lucide="chevron-down" class="w-3.5 h-3.5 theme-text-muted transition-transform duration-200"></i>
+            </button>
+
+            <div id="share-store-menu" class="hidden fixed sm:absolute left-3 right-3 sm:left-0 sm:right-auto top-[128px] sm:top-full mt-2 sm:w-80 theme-surface border theme-border rounded-3xl shadow-2xl p-3 z-50 animate-enter space-y-2">
+              <div class="px-2.5 py-1.5 flex items-center justify-between border-b theme-border">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider theme-text-muted">Compartir en redes y apps</span>
+                <button type="button" onclick="toggleShareDropdown(event, false)" class="p-1 rounded-lg hover:opacity-75">
+                  <i data-lucide="x" class="w-3.5 h-3.5 theme-text-muted"></i>
+                </button>
+              </div>
+              <div id="share-store-options-container" class="space-y-1.5"></div>
+            </div>
+          </div>
+
+          <nav class="hidden lg:flex items-center p-1 rounded-2xl border theme-surface" style="gap: calc(var(--tier2-gap) * 0.5);">
+            <button type="button" data-tab="vitrina" id="nav-desktop-vitrina" onclick="switchTab('vitrina')" class="nav-btn active tier2-bubble transition-all flex items-center gap-2">
+              <i data-lucide="store" class="w-4 h-4"></i><span id="tier2-label-store">Vitrina</span>
+            </button>
+            <button type="button" data-tab="ordenes" id="nav-desktop-ordenes" onclick="switchTab('ordenes')" class="nav-btn tier2-bubble font-medium theme-text-muted hover:opacity-80 transition-all flex items-center gap-2">
+              <i data-lucide="package-search" class="w-4 h-4"></i><span id="tier2-label-tracking">Mis Órdenes</span>
+            </button>
+            <button type="button" data-tab="admin" id="nav-desktop-admin" onclick="openAdminGate()" class="nav-btn hidden tier2-bubble font-medium theme-text-muted hover:opacity-80 transition-all items-center gap-2">
+              <i data-lucide="shield" class="w-4 h-4"></i><span>Panel Admin</span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="flex items-center flex-wrap shrink-0" style="gap: var(--tier2-gap);">
+          <a id="tier2-direct-advisory-btn" href="#" target="_blank" rel="noopener" onclick="handleDirectAdvisoryClick(event)" title="Contacto para Asesoría Directa" class="inline-flex items-center gap-1.5 tier2-bubble bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition-all shadow-2xs">
+            <span id="tier2-advisory-icon-slot" class="inline-flex items-center justify-center"></span>
+            <span id="tier2-label-advisory">Asesoría Directa</span>
+          </a>
+
+          <button type="button" id="recall-bot-toolbar-btn" onclick="invokeChatBotFromUser()" title="Invocar Bot Asesor de Compra" class="hidden sm:inline-flex items-center gap-1.5 tier2-bubble theme-accent-soft border theme-border font-bold hover:opacity-90 transition-all">
+            <i data-lucide="bot" class="w-4 h-4"></i>
+            <span id="tier2-label-bot">Invocar Asesor</span>
+          </button>
+
+          <button type="button" onclick="fetchOfficialBCVRate(true)" title="Actualizar tasa oficial BCV ahora" class="flex items-center gap-2 tier2-bubble border theme-surface hover:opacity-90 transition-all text-left shadow-2xs">
+            <div>
+              <span id="tier2-label-bcv" class="block text-[9px] uppercase tracking-wider theme-text-muted font-bold leading-none">Tasa Oficial BCV</span>
+              <span id="header-exchange-rate" class="font-extrabold leading-tight">Bs. 48,50 / $</span>
+            </div>
+            <i id="bcv-sync-icon" data-lucide="refresh-cw" class="w-3.5 h-3.5 theme-text-muted"></i>
+          </button>
+
+          <button type="button" onclick="toggleCart(true)" class="relative flex items-center gap-2 tier2-bubble theme-accent-bg font-bold shadow-2xs">
+            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+            <span id="tier2-label-bag">Bolsa</span>
+            <span id="cart-badge" class="px-2 py-0.5 text-xs font-extrabold rounded-full bg-white/90 text-gray-900">0</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-7 pb-28 lg:pb-16" style="display: flex; flex-direction: column; gap: var(--section-gap);">
+
+    <!-- VISTA 1: VITRINA (CLIENTE) -->
+    <section id="view-vitrina" data-section="vitrina" class="animate-enter" style="display: flex; flex-direction: column; gap: var(--section-gap);">
+      <div class="theme-card p-6 sm:p-9 relative overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+          <div class="lg:col-span-8" style="display: flex; flex-direction: column; gap: var(--title-gap);">
+            <div id="hero-pill-bubble" class="editable-title-bubble inline-flex items-center gap-2 w-fit theme-accent-soft font-semibold">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+              <span id="hero-pill-text">Stock verificado antes de pagar • Entregas coordinadas en Maracay y envíos nacionales</span>
+            </div>
+            <h2 id="hero-title" class="editable-main-heading font-extrabold tracking-tight">Tecnología inteligente, respaldo energético e insumos para tu espacio</h2>
+            <p id="hero-subtitle" class="text-sm sm:text-base theme-text-muted max-w-2xl">Equipa tu hogar, oficina o comercio sin esperas innecesarias. Selecciona tus artículos, confirmamos disponibilidad inmediata en almacén y coordinamos tu despacho.</p>
+            <div class="pt-1 flex flex-wrap items-center gap-3 text-xs font-medium">
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border theme-subtle theme-text-muted">
+                <i data-lucide="truck" class="w-3.5 h-3.5"></i> Delivery Maracay y Envíos MRW / Zoom / Tealca
+              </span>
+              <a id="hero-direct-advisory-pill" href="#" target="_blank" rel="noopener" onclick="handleDirectAdvisoryClick(event)" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition-all">
+                <span id="hero-advisory-icon-slot" class="inline-flex items-center justify-center"></span>
+                <span id="hero-advisory-label">Asesoría Directa</span>
+              </a>
+              <button type="button" onclick="invokeChatBotFromUser()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl theme-accent-soft font-bold hover:opacity-90">
+                <i data-lucide="bot" class="w-3.5 h-3.5"></i> Invocar Asesor de Compra
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 flex flex-col justify-between gap-4 p-5 rounded-2xl border theme-subtle">
+            <div class="flex items-center justify-between">
+              <span class="editable-title-bubble font-bold uppercase tracking-wider theme-text-muted theme-surface border theme-border">Cotización Oficial BCV</span>
+              <button type="button" onclick="fetchOfficialBCVRate(true)" class="text-[11px] font-semibold underline hover:opacity-75">Sincronizar</button>
+            </div>
+            <div>
+              <p id="banner-exchange-rate" class="text-2xl font-extrabold">Bs. 48,50 <span class="text-xs font-normal theme-text-muted">/ USD</span></p>
+              <p id="banner-bcv-meta" class="text-[11px] theme-text-muted mt-1">Actualizado: Referencia local</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" onclick="invokeChatBotFromUser()" class="py-2.5 px-3 theme-btn theme-accent-bg text-xs font-bold flex items-center justify-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i><span>Bot Asesor</span>
+              </button>
+              <a id="hero-whatsapp-link" href="#" target="_blank" rel="noopener" onclick="handleDirectAdvisoryClick(event)" class="py-2.5 px-3 theme-btn theme-surface border theme-border text-xs font-semibold flex items-center justify-center gap-1.5 hover:opacity-90">
+                <span id="card-advisory-icon-slot" class="inline-flex items-center justify-center text-emerald-600"></span><span id="card-advisory-label">Asesoría Directa</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="relative max-w-2xl">
+          <i data-lucide="search" class="w-4 h-4 theme-text-muted absolute left-4 top-1/2 -translate-y-1/2"></i>
+          <input type="text" id="search-input" oninput="renderStorefront()" placeholder="Buscar estación eléctrica, inversor, Mini UPS, tóner Maxiprint, resma HP, router..." class="w-full pl-11 pr-10 py-3.5 theme-surface border theme-border rounded-2xl text-sm focus:outline-none focus:ring-2 transition-all shadow-2xs" style="--tw-ring-color: var(--accent-primary);" />
+          <button type="button" id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 theme-text-muted hover:opacity-75 p-1">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="category-pills" class="flex items-center overflow-x-auto no-scrollbar pb-1" style="gap: var(--category-gap);"></div>
+      </div>
+
+      <div class="flex items-center justify-between text-xs theme-text-muted px-1">
+        <span id="products-count-label" class="font-medium">Cargando catálogo...</span>
+        <span class="hidden sm:inline">Selecciona un artículo para ver galería de fotos y ficha técnica completa</span>
+      </div>
+
+      <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" style="gap: var(--grid-gap);"></div>
+
+      <div id="store-rating-widget" class="theme-card p-6 sm:p-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+          <div class="lg:col-span-6" style="display: flex; flex-direction: column; gap: var(--title-gap);">
+            <span id="rating-widget-badge" class="editable-title-bubble inline-flex items-center gap-1.5 w-fit theme-accent-soft font-bold">
+              <i data-lucide="star" class="w-3.5 h-3.5 fill-current"></i> Experiencia del Cliente
+            </span>
+            <h3 id="rating-widget-title" class="editable-main-heading font-extrabold tracking-tight">¿Qué te parece nuestra tienda y atención?</h3>
+            <p id="rating-widget-subtitle" class="text-xs sm:text-sm theme-text-muted">Tu opinión nos ayuda a mejorar nuestro catálogo, tiempos de despacho y asesoría técnica. Selecciona de 1 a 5 estrellas para evaluarnos.</p>
+            <div class="pt-1 flex flex-wrap items-center gap-3 text-xs font-semibold">
+              <span id="rating-widget-summary" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border theme-subtle">★ 5.0 / 5.0 (2 valoraciones)</span>
+              <span class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border theme-subtle theme-text-muted">
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i> <span id="store-views-pill">0 visitas</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 p-5 rounded-2xl border theme-subtle space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div id="store-stars-buttons" class="flex items-center gap-1.5" onmouseleave="resetStarHover()">
+                <button type="button" onmouseover="hoverStar(1)" onclick="selectStoreStar(1)" class="p-1.5 rounded-xl hover:scale-110 transition-transform" aria-label="1 estrella"><i data-lucide="star" data-star="1" class="w-7 h-7 sm:w-8 sm:h-8 transition-colors"></i></button>
+                <button type="button" onmouseover="hoverStar(2)" onclick="selectStoreStar(2)" class="p-1.5 rounded-xl hover:scale-110 transition-transform" aria-label="2 estrellas"><i data-lucide="star" data-star="2" class="w-7 h-7 sm:w-8 sm:h-8 transition-colors"></i></button>
+                <button type="button" onmouseover="hoverStar(3)" onclick="selectStoreStar(3)" class="p-1.5 rounded-xl hover:scale-110 transition-transform" aria-label="3 estrellas"><i data-lucide="star" data-star="3" class="w-7 h-7 sm:w-8 sm:h-8 transition-colors"></i></button>
+                <button type="button" onmouseover="hoverStar(4)" onclick="selectStoreStar(4)" class="p-1.5 rounded-xl hover:scale-110 transition-transform" aria-label="4 estrellas"><i data-lucide="star" data-star="4" class="w-7 h-7 sm:w-8 sm:h-8 transition-colors"></i></button>
+                <button type="button" onmouseover="hoverStar(5)" onclick="selectStoreStar(5)" class="p-1.5 rounded-xl hover:scale-110 transition-transform" aria-label="5 estrellas"><i data-lucide="star" data-star="5" class="w-7 h-7 sm:w-8 sm:h-8 transition-colors"></i></button>
+              </div>
+              <span id="selected-star-label" class="text-xs font-bold theme-text-muted">Toca una estrella para calificar</span>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input type="text" id="store-rating-comment" placeholder="Escribe un comentario opcional sobre tu experiencia..." class="flex-1 px-3.5 py-2.5 theme-surface border theme-border rounded-xl text-xs focus:outline-none" />
+              <button type="button" onclick="submitStoreExperienceRating()" class="px-5 py-2.5 theme-btn theme-accent-bg text-xs font-bold shrink-0">Enviar Valoración</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 2: MIS ÓRDENES (CLIENTE) -->
+    <section id="view-ordenes" data-section="ordenes" class="hidden animate-enter max-w-3xl mx-auto w-full" style="display: none; flex-direction: column; gap: var(--section-gap);">
+      <div class="theme-card p-6 sm:p-7 space-y-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl theme-accent-soft flex items-center justify-center shrink-0"><i data-lucide="package-check" class="w-5 h-5"></i></div>
+          <div>
+            <h2 class="text-xl font-bold">Mis Órdenes y Reporte de Pago</h2>
+            <p class="text-xs sm:text-sm theme-text-muted">Consulta por código de orden (ej. ORD-1001) o número de teléfono/WhatsApp para ver el estado o reportar pago.</p>
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+          <input type="text" id="tracking-order-input" placeholder="Código (ORD-1001) o WhatsApp (0414-5551234)" class="flex-1 px-4 py-3 theme-subtle border theme-border rounded-2xl text-sm font-mono focus:outline-none" />
+          <button type="button" onclick="searchOrderTracking()" class="px-6 py-3 theme-btn theme-accent-bg font-bold text-sm flex items-center justify-center gap-2"><i data-lucide="search" class="w-4 h-4"></i><span>Consultar Orden</span></button>
+        </div>
+        <div id="recent-orders-pills" class="pt-3 border-t theme-border hidden">
+          <p class="text-xs theme-text-muted mb-2">Órdenes recientes registradas:</p>
+          <div id="recent-orders-list" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+      <div id="tracking-result-container" class="space-y-4"></div>
+    </section>
+
+    <!-- VISTA 3: PANEL ADMINISTRADOR (PROTEGIDO CON CLAVE) -->
+    <section id="view-admin" data-section="admin" class="hidden animate-enter w-full" style="display: none; flex-direction: column; gap: 24px;">
+      <div class="theme-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl theme-accent-bg flex items-center justify-center shrink-0">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="text-xl font-extrabold">Panel de Administración</h2>
+            <p class="text-xs theme-text-muted">Gestiona catálogo, órdenes, marca, tasa BCV y clave de acceso en un solo lugar.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="switchTab('vitrina')" class="px-4 py-2 theme-btn theme-subtle border theme-border text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="eye" class="w-3.5 h-3.5"></i> Ver Tienda
+          </button>
+          <button type="button" onclick="logoutAdmin()" class="px-4 py-2 theme-btn bg-rose-600 text-white text-xs font-bold flex items-center gap-1.5 hover:bg-rose-700">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Cerrar Sesión
+          </button>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="theme-card p-4">
+          <span class="text-[11px] font-bold uppercase tracking-wider theme-text-muted">Ventas Totales</span>
+          <p id="admin-kpi-sales" class="text-2xl font-extrabold mt-1">$0.00</p>
+        </div>
+        <div class="theme-card p-4">
+          <span class="text-[11px] font-bold uppercase tracking-wider theme-text-muted">Ganancia Neta</span>
+          <p id="admin-kpi-profit" class="text-2xl font-extrabold mt-1 text-emerald-600">$0.00</p>
+        </div>
+        <div class="theme-card p-4">
+          <span class="text-[11px] font-bold uppercase tracking-wider theme-text-muted">Órdenes Activas</span>
+          <p id="admin-kpi-orders" class="text-2xl font-extrabold mt-1">0</p>
+        </div>
+        <div class="theme-card p-4">
+          <span class="text-[11px] font-bold uppercase tracking-wider theme-text-muted">Calificación</span>
+          <p id="admin-kpi-stars" class="text-2xl font-extrabold mt-1">★ 5.0</p>
+        </div>
+      </div>
+
+      <!-- Subpestañas Admin -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button type="button" data-admintab="productos" onclick="switchAdminSubtab('productos')" class="admin-subtab active px-4 py-2.5 rounded-2xl border theme-border theme-surface text-xs font-bold whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="package" class="w-4 h-4"></i> Productos
+        </button>
+        <button type="button" data-admintab="ordenes" onclick="switchAdminSubtab('ordenes')" class="admin-subtab px-4 py-2.5 rounded-2xl border theme-border theme-surface text-xs font-bold whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="shopping-cart" class="w-4 h-4"></i> Órdenes
+        </button>
+        <button type="button" data-admintab="config" onclick="switchAdminSubtab('config')" class="admin-subtab px-4 py-2.5 rounded-2xl border theme-border theme-surface text-xs font-bold whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="settings" class="w-4 h-4"></i> Marca y Configuración
+        </button>
+      </div>
+
+      <!-- Subtab: Productos -->
+      <div id="admintab-productos" class="theme-card p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h3 class="text-base font-bold">Catálogo de Productos</h3>
+          <button type="button" onclick="openProductEditor()" class="px-4 py-2 theme-btn theme-accent-bg text-xs font-bold flex items-center gap-1.5 w-fit">
+            <i data-lucide="plus" class="w-4 h-4"></i> Nuevo Producto
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b theme-border theme-text-muted uppercase text-[10px]">
+                <th class="py-2.5 pr-3">SKU</th>
+                <th class="py-2.5 pr-3">Producto</th>
+                <th class="py-2.5 pr-3">Categoría</th>
+                <th class="py-2.5 pr-3">Costo</th>
+                <th class="py-2.5 pr-3">Margen</th>
+                <th class="py-2.5 pr-3">PVP ($)</th>
+                <th class="py-2.5 pr-3">Stock</th>
+                <th class="py-2.5 pr-3">Estado</th>
+                <th class="py-2.5 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="admin-products-tbody" class="divide-y theme-border"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Subtab: Órdenes -->
+      <div id="admintab-ordenes" class="hidden theme-card p-5 sm:p-6 space-y-4">
+        <h3 class="text-base font-bold">Órdenes Registradas</h3>
+        <div id="admin-orders-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Subtab: Config -->
+      <div id="admintab-config" class="hidden theme-card p-5 sm:p-6 space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold theme-text-muted">Nombre de la tienda</label>
+            <input id="cfg-store-name" type="text" class="w-full px-3.5 py-2.5 theme-subtle border theme-border rounded-xl text-xs" />
+          </div>
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold theme-text-muted">Eslogan</label>
+            <input id="cfg-tagline" type="text" class="w-full px-3.5 py-2.5 theme-subtle border theme-border rounded-xl text-xs" />
+          </div>
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold theme-text-muted">Tasa de Cambio Manual (Bs. / USD)</label>
+            <input id="cfg-exchange-rate" type="number" step="0.01" class="w-full px-3.5 py-2.5 theme-subtle border theme-border rounded-xl text-xs" />
+          </div>
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold theme-text-muted">WhatsApp de Ventas (ej: 584120000000)</label>
+            <input id="cfg-whatsapp" type="text" class="w-full px-3.5 py-2.5 theme-subtle border theme-border rounded-xl text-xs" />
+          </div>
+          <div class="space-y-1.5 md:col-span-2">
+            <label class="text-xs font-bold theme-text-muted">Título Principal (Hero)</label>
+            <input id="cfg-hero-title" type="text" class="w-full px-3.5 py-2.5 theme-subtle border theme-border rounded-xl text-xs" />
+          </div>
+          <div class="space-y-1.5 md:col-span-2">
+            <label class="text-xs font-bold theme-text-muted">Datos Pago Móvil / Transferencia</label>
+            <input id="cfg-pago-movil" type="text" class="w-full px-3.5 py-2.5 theme-subtle border theme-border rounded-xl text-xs" />
+          </div>
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold theme-text-muted">Color de Acento</label>
+            <input id="cfg-accent-color" type="color" class="w-full h-10 p-1 theme-subtle border theme-border rounded-xl cursor-pointer" />
+          </div>
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold theme-text-muted">Nueva Clave de Administrador</label>
+            <input id="cfg-admin-pin" type="password" placeholder="Dejar vacío para mantener la actual" class="w-full px-3.5 py-2.5 theme-subtle border theme-border rounded-xl text-xs" />
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 pt-2 border-t theme-border">
+          <button type="button" onclick="saveAdminConfig()" class="px-5 py-2.5 theme-btn theme-accent-bg text-xs font-bold">Guardar Cambios</button>
+          <button type="button" onclick="resetDemoData()" class="px-4 py-2.5 theme-btn theme-subtle border theme-border text-xs font-bold text-rose-600">Restaurar datos por defecto</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- CHATBOT -->
+  <div id="chatbot-floating-wrapper" class="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-40 transition-all duration-300 bot-dock-visible">
+    <div class="flex items-center gap-1.5">
+      <button type="button" id="chatbot-trigger-btn" onclick="toggleChatBot()" class="flex items-center gap-2.5 px-4 py-3.5 rounded-full theme-accent-bg border theme-border font-bold text-xs sm:text-sm hover:scale-[1.03] transition-transform animate-bot-invoked">
+        <div class="w-7 h-7 rounded-full bg-white/90 flex items-center justify-center text-gray-900"><i data-lucide="bot" class="w-4 h-4"></i></div>
+        <span id="chatbot-trigger-label">Asesor de Compra</span>
+      </button>
+      <button type="button" onclick="hideChatBotDock()" title="Ocultar asesor temporalmente" class="p-2.5 rounded-full theme-surface border theme-border shadow-md theme-text-muted hover:opacity-80 transition-all"><i data-lucide="chevron-down" class="w-4 h-4"></i></button>
+    </div>
+
+    <div id="chatbot-window" class="hidden fixed inset-x-4 bottom-20 sm:inset-auto sm:bottom-20 sm:right-6 bot-window-compact theme-surface border theme-border rounded-3xl shadow-2xl overflow-hidden animate-enter transition-all duration-200">
+      <div class="px-5 py-3 theme-accent-bg flex items-center justify-between gap-2 border-b theme-border shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-2xl bg-white/90 text-gray-900 flex items-center justify-center shadow-2xs shrink-0"><i data-lucide="sparkles" class="w-4 h-4"></i></div>
+          <div class="min-w-0">
+            <h4 id="chat-header-name" class="text-sm font-bold leading-none truncate">Aura • Asesora Técnica</h4>
+            <p id="chat-header-role" class="text-[11px] opacity-85 mt-0.5 truncate">En línea • Guía de compra rápida</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" onclick="resetChatConversation()" title="Reiniciar chat" class="p-1.5 rounded-xl hover:bg-black/10"><i data-lucide="rotate-ccw" class="w-4 h-4"></i></button>
+          <button type="button" onclick="toggleChatBot(false)" title="Cerrar" class="p-1.5 rounded-xl hover:bg-black/10"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+      <div id="chat-messages-box" class="bot-messages-area px-5 py-3.5 space-y-2.5 text-xs sm:text-sm"></div>
+      <div id="chat-quick-replies" class="px-4 py-2 border-t theme-border theme-subtle flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0"></div>
+      <div class="px-4 py-1.5 border-t theme-border flex items-center justify-between gap-2 text-xs theme-text-muted shrink-0">
+        <div class="flex items-center gap-1">
+          <span class="mr-0.5">Califica:</span>
+          <button type="button" onclick="rateBotStars(1)" class="hover:scale-110">⭐</button>
+          <button type="button" onclick="rateBotStars(2)" class="hover:scale-110">⭐</button>
+          <button type="button" onclick="rateBotStars(3)" class="hover:scale-110">⭐</button>
+          <button type="button" onclick="rateBotStars(4)" class="hover:scale-110">⭐</button>
+          <button type="button" onclick="rateBotStars(5)" class="hover:scale-110">⭐</button>
+        </div>
+        <a id="chat-human-wa-link" href="#" target="_blank" rel="noopener" onclick="handleDirectAdvisoryClick(event)" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-semibold shrink-0 inline-flex items-center gap-1.5">
+          <span id="bot-advisory-icon-slot" class="inline-flex items-center justify-center"></span>
+          <span id="bot-advisory-label">Asesoría Directa</span>
+        </a>
+      </div>
+      <form onsubmit="handleChatSubmit(event)" class="px-4 py-2.5 border-t theme-border flex items-center gap-2 theme-surface shrink-0">
+        <input type="text" id="chat-user-input" placeholder="Ej: Necesito respaldo para router y laptop..." class="flex-1 px-4 py-2 theme-subtle border theme-border rounded-2xl text-xs sm:text-sm focus:outline-none" />
+        <button type="submit" class="p-2.5 theme-btn theme-accent-bg"><i data-lucide="send" class="w-4 h-4"></i></button>
+      </form>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV MÓVIL -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 backdrop-blur-md border-t theme-border px-2 py-1.5 flex items-center justify-around" style="background-color: color-mix(in srgb, var(--bg-surface) 92%, transparent);">
+    <button type="button" data-tab="vitrina" onclick="switchTab('vitrina')" id="nav-mobile-vitrina" class="nav-btn active flex flex-col items-center gap-0.5 py-1.5 px-4 rounded-xl text-xs"><i data-lucide="store" class="w-5 h-5"></i><span>Vitrina</span></button>
+    <button type="button" data-tab="ordenes" onclick="switchTab('ordenes')" id="nav-mobile-ordenes" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 px-4 rounded-xl theme-text-muted font-medium text-xs"><i data-lucide="package-search" class="w-5 h-5"></i><span>Mis Órdenes</span></button>
+  </nav>
+
+  <!-- CART DRAWER -->
+  <div id="cart-drawer-backdrop" onclick="toggleCart(false)" class="fixed inset-0 bg-black/40 backdrop-blur-xs z-40 hidden"></div>
+  <aside id="cart-drawer" class="fixed inset-y-0 right-0 w-full max-w-md theme-surface z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col border-l theme-border">
+    <div class="px-5 py-4 border-b theme-border flex items-center justify-between theme-subtle">
+      <div>
+        <h3 class="text-base font-bold">Tu Bolsa de Pedido</h3>
+        <p class="text-xs theme-text-muted">Validamos stock en almacén antes de que pagues</p>
+      </div>
+      <button type="button" onclick="toggleCart(false)" class="p-2 rounded-xl hover:opacity-75"><i data-lucide="x" class="w-5 h-5"></i></button>
+    </div>
+    <div id="cart-body" class="flex-1 overflow-y-auto p-5 space-y-5"></div>
+  </aside>
+
+  <!-- MODAL DETALLE PRODUCTO -->
+  <div id="product-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+    <div class="theme-card max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl animate-enter">
+      <div id="product-detail-content" class="p-5 sm:p-7"></div>
+    </div>
+  </div>
+
+  <!-- MODAL CLAVE ADMIN -->
+  <div id="admin-login-modal" class="fixed inset-0 z-[75] hidden items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+    <div class="theme-card max-w-sm w-full p-6 shadow-2xl animate-enter space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl theme-accent-soft flex items-center justify-center">
+            <i data-lucide="lock" class="w-4 h-4"></i>
+          </div>
+          <h3 class="text-base font-bold">Acceso Administrador</h3>
+        </div>
+        <button type="button" onclick="closeAdminLoginModal()" class="p-1.5 rounded-lg hover:opacity-75">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs theme-text-muted">Ingresa la clave para abrir el panel de gestión. (Clave inicial por defecto: <span class="font-mono font-bold">Aurea2026</span>)</p>
+      <form onsubmit="submitAdminLogin(event)" class="space-y-3">
+        <input id="admin-login-input" type="password" required placeholder="Clave de administrador" class="w-full px-4 py-2.5 theme-subtle border theme-border rounded-xl text-sm focus:outline-none" />
+        <p id="admin-login-error" class="hidden text-xs font-semibold text-rose-600">Clave incorrecta. Intenta de nuevo.</p>
+        <button type="submit" class="w-full py-2.5 theme-btn theme-accent-bg font-bold text-sm">Ingresar al Panel</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL EDITOR PRODUCTO (ADMIN) -->
+  <div id="admin-product-modal" class="fixed inset-0 z-[76] hidden items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+    <div class="theme-card max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl animate-enter space-y-4">
+      <div class="flex items-center justify-between border-b theme-border pb-3">
+        <h3 id="admin-prod-modal-title" class="text-base font-bold">Nuevo Producto</h3>
+        <button type="button" onclick="closeProductEditor()" class="p-1.5 rounded-lg hover:opacity-75"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="saveAdminProduct(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="ap-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="font-bold theme-text-muted">SKU</label>
+            <input id="ap-sku" required class="w-full mt-1 px-3 py-2 theme-subtle border theme-border rounded-xl" />
+          </div>
+          <div>
+            <label class="font-bold theme-text-muted">Categoría</label>
+            <select id="ap-category" class="w-full mt-1 px-3 py-2 theme-subtle border theme-border rounded-xl">
+              <option>Respaldo Energético</option>
+              <option>Redes y Conectividad</option>
+              <option>Oficina e Impresión</option>
+              <option>Gadgets</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="font-bold theme-text-muted">Nombre del producto</label>
+          <input id="ap-name" required class="w-full mt-1 px-3 py-2 theme-subtle border theme-border rounded-xl" />
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="font-bold theme-text-muted">Costo ($)</label>
+            <input id="ap-cost" type="number" step="0.01" required class="w-full mt-1 px-3 py-2 theme-subtle border theme-border rounded-xl" />
+          </div>
+          <div>
+            <label class="font-bold theme-text-muted">Margen (%)</label>
+            <input id="ap-margin" type="number" step="1" required class="w-full mt-1 px-3 py-2 theme-subtle border theme-border rounded-xl" />
+          </div>
+          <div>
+            <label class="font-bold theme-text-muted">Stock</label>
+            <input id="ap-stock" type="number" required class="w-full mt-1 px-3 py-2 theme-subtle border theme-border rounded-xl" />
+          </div>
+        </div>
+        <div>
+          <label class="font-bold theme-text-muted">Especificaciones (una por línea)</label>
+          <textarea id="ap-specs" rows="3" class="w-full mt-1 px-3 py-2 theme-subtle border theme-border rounded-xl"></textarea>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="ap-active" type="checkbox" checked class="w-4 h-4" />
+          <label for="ap-active" class="font-semibold">Visible en la vitrina</label>
+        </div>
+        <button type="submit" class="w-full py-2.5 theme-btn theme-accent-bg font-bold text-sm">Guardar Producto</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'aureatech_dropshipping_suite_v10_unified';
+    const DEFAULT_ADMIN_PASS = 'Aurea2026';
+
+    function makeProductIllustration(bgHex, accentHex, iconType, label) {
+      const icons = {
+        battery: `<rect x="155" y="105" width="90" height="65" rx="12" fill="${accentHex}" opacity="0.25"/><rect x="165" y="115" width="70" height="45" rx="8" stroke="#2D2622" stroke-width="3.5" fill="#FFFFFF"/><rect x="235" y="128" width="8" height="18" rx="3" fill="#2D2622"/><path d="M202 125L192 138H202L198 150L210 136H200L202 125Z" fill="${accentHex}" stroke="#2D2622" stroke-width="2" stroke-linejoin="round"/>`,
+        router: `<rect x="145" y="135" width="110" height="32" rx="10" fill="#FFFFFF" stroke="#2D2622" stroke-width="3.5"/><line x1="168" y1="135" x2="160" y2="98" stroke="#2D2622" stroke-width="3.5" stroke-linecap="round"/><line x1="232" y1="135" x2="240" y2="98" stroke="#2D2622" stroke-width="3.5" stroke-linecap="round"/><circle cx="170" cy="151" r="3.5" fill="${accentHex}"/><circle cx="184" cy="151" r="3.5" fill="${accentHex}"/><circle cx="198" cy="151" r="3.5" fill="#2D2622"/>`,
+        toner: `<rect x="142" y="114" width="116" height="48" rx="12" fill="#FFFFFF" stroke="#2D2622" stroke-width="3.5"/><rect x="158" y="126" width="84" height="14" rx="5" fill="${accentHex}"/><circle cx="156" cy="138" r="14" fill="#FAF6F1" stroke="#2D2622" stroke-width="3"/><circle cx="244" cy="138" r="14" fill="#FAF6F1" stroke="#2D2622" stroke-width="3"/>`,
+        paper: `<rect x="156" y="96" width="88" height="78" rx="10" fill="#FFFFFF" stroke="#2D2622" stroke-width="3.5"/><rect x="166" y="106" width="68" height="22" rx="5" fill="${accentHex}" opacity="0.65"/><line x1="170" y1="142" x2="230" y2="142" stroke="#2D2622" stroke-width="2.5" stroke-linecap="round"/><line x1="170" y1="154" x2="212" y2="154" stroke="#2D2622" stroke-width="2.5" stroke-linecap="round"/>`,
+        charger: `<rect x="168" y="106" width="64" height="64" rx="14" fill="#FFFFFF" stroke="#2D2622" stroke-width="3.5"/><rect x="184" y="94" width="8" height="12" rx="2" fill="#2D2622"/><rect x="208" y="94" width="8" height="12" rx="2" fill="#2D2622"/><rect x="186" y="128" width="28" height="10" rx="5" fill="${accentHex}"/><rect x="186" y="144" width="28" height="10" rx="5" fill="#FAF6F1" stroke="#2D2622" stroke-width="2"/>`
+      };
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><rect width="400" height="300" fill="${bgHex}"/><circle cx="200" cy="138" r="78" fill="${accentHex}" opacity="0.22"/>${icons[iconType] || icons.battery}<text x="200" y="232" font-family="sans-serif" font-size="13" font-weight="700" fill="#2D2622" text-anchor="middle" opacity="0.78">${label}</text></svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    const DEFAULT_STATE = {
+      activeTab: 'vitrina',
+      adminPassword: DEFAULT_ADMIN_PASS,
+      theme: {
+        bgMain: '#FAF6F1', bgSurface: '#FFFFFF', bgSubtle: '#F4EDE4', borderColor: '#E7DDD0',
+        textMain: '#2D2622', textMuted: '#6E635C', accentPrimary: '#E88D67', accentSoft: '#FCECE4', accentText: '#FFFFFF',
+        brandIcon: 'sparkles', logoImage: '', logoSize: 52,
+        heroPillText: 'Stock verificado antes de pagar • Entregas coordinadas en Maracay y envíos nacionales'
+      },
+      config: {
+        storeName: 'AureaTech VE',
+        tagline: 'Tecnología, Energía y Oficina',
+        heroTitle: 'Tecnología inteligente, respaldo energético e insumos para tu espacio',
+        heroSubtitle: 'Equipa tu hogar, oficina o comercio sin esperas innecesarias. Selecciona tus artículos, confirmamos disponibilidad inmediata en almacén y coordinamos tu despacho.',
+        exchangeRate: 48.50,
+        bcvAutoSync: true,
+        bcvSource: 'Referencia inicial',
+        bcvUpdatedAt: 'Hoy',
+        whatsapp: '584120000000',
+        shareMessage: '¡Mira esta tienda de tecnología, respaldo energético, redes e insumos de oficina!',
+        directAdvisory: { enabled: true, label: 'Asesoría Directa', icon: 'whatsapp', channel: 'whatsapp', target: '584120000000', message: 'Hola, necesito asesoría directa para elegir un equipo o insumo en la tienda.' },
+        shareOptions: [
+          { id: 'sh_copy', label: 'Copiar enlace y mensaje', icon: 'link', action: 'copy', urlTemplate: '', enabled: true },
+          { id: 'sh_native', label: 'Compartir desde el dispositivo', icon: 'smartphone', action: 'native', urlTemplate: '', enabled: true },
+          { id: 'sh_wa', label: 'WhatsApp', icon: 'whatsapp', action: 'url', urlTemplate: 'https://wa.me/?text={FULL_TEXT}', enabled: true },
+          { id: 'sh_tg', label: 'Telegram', icon: 'telegram', action: 'url', urlTemplate: 'https://t.me/share/url?url={URL}&text={TEXT}', enabled: true }
+        ],
+        pagoMovil: 'Banco Mercantil (0105) • Tel: 0412-0000000 • CI/RIF: V-00000000'
+      },
+      analytics: { pageViews: 142 },
+      experienceRating: {
+        reviews: [
+          { stars: 5, comment: 'Excelente asesoría para elegir el Mini UPS y entrega súper rápida en Maracay.', date: '13 Dic' },
+          { stars: 5, comment: 'Los tóneres Maxiprint y resmas HP llegaron sellados y sin demora.', date: '14 Dic' }
+        ]
+      },
+      bot: {
+        enabled: true,
+        name: 'Aura • Asesora Técnica',
+        role: 'En línea • Guía de compra rápida',
+        welcomeMessage: '¡Hola! Soy Aura, tu asesora virtual. Puedo ayudarte a elegir tu estación eléctrica o Mini UPS, confirmar compatibilidad de tóneres Maxiprint/papel HP, recomendar routers o explicarte pagos y envíos.',
+        rules: [
+          { id: 'r1', label: 'Respaldo eléctrico / Corte de luz', keywords: 'luz, corte, bateria, estacion, inversor, ups, router, respaldo', answer: 'Para mantener encendido el internet (router y ONT) te recomiendo el Mini UPS DC; para laptop o oficina, la Estación 300W.' },
+          { id: 'r2', label: 'Tóneres Maxiprint y Papel HP', keywords: 'toner, impresora, hp, maxiprint, papel, resma, 85a', answer: 'Tenemos tóneres Maxiprint sellados (ej. 85A) y resmas de papel HP Carta.' },
+          { id: 'r3', label: 'Redes y Wi-Fi', keywords: 'wifi, router, red, internet, cable, switch, steren', answer: 'Contamos con Router Doble Banda AC1200 y accesorios de conectividad.' },
+          { id: 'r4', label: 'Pagos, Tasa BCV y Envíos', keywords: 'pago, pagar, bolivar, tasa, bcv, zelle, envio, maracay', answer: 'Calculamos en bolívares a tasa BCV y aceptamos Pago Móvil, Zelle, USDT o efectivo contra entrega en Maracay.' }
+        ]
+      },
+      products: [
+        { id: 'p1', sku: 'EP-300W', name: 'Estación de Energía Portátil 300Wh / 300W Onda Pura', category: 'Respaldo Energético', badge: 'Stock verificado', stock: 8, cost: 180.00, margin: 18, active: true, images: [makeProductIllustration('#FAF6F1', '#E88D67', 'battery', 'ESTACIÓN PORTÁTIL 300W')], specs: ['Capacidad 300Wh • Salida AC 110V Onda Pura + USB-C PD 60W', 'Carga rápida desde toma corriente, vehículo o panel solar'] },
+        { id: 'p3', sku: 'MUPS-DC12', name: 'Mini UPS DC Multivoltaje para Router y ONT Fibra', category: 'Respaldo Energético', badge: 'Stock verificado', stock: 24, cost: 24.00, margin: 28, active: true, images: [makeProductIllustration('#FAF6F1', '#E88D67', 'battery', 'MINI UPS ROUTER DC')], specs: ['Salidas 5V / 9V / 12V DC + PoE', 'Autonomía de 4 a 6 horas'] },
+        { id: 'p4', sku: 'RTR-AC1200', name: 'Router Wi-Fi Doble Banda AC1200 (4 Antenas)', category: 'Redes y Conectividad', badge: 'Stock verificado', stock: 15, cost: 28.00, margin: 22, active: true, images: [makeProductIllustration('#FAF6F1', '#E59577', 'router', 'ROUTER WI-FI AC1200')], specs: ['2.4GHz + 5GHz', '4 antenas externas de alta ganancia'] },
+        { id: 'p6', sku: 'MP-85A', name: 'Tóner Láser Compatible Maxiprint 85A (CE285A)', category: 'Oficina e Impresión', badge: 'Stock verificado', stock: 40, cost: 8.50, margin: 32, active: true, images: [makeProductIllustration('#FAF6F1', '#E59577', 'toner', 'TÓNER MAXIPRINT 85A')], specs: ['Compatible con HP LaserJet P1102 / M1132', 'Rendimiento aprox. 1.600 páginas'] },
+        { id: 'p7', sku: 'RES-HP-CARTA', name: 'Resma de Papel Bond Carta HP (75g • 500 Hojas)', category: 'Oficina e Impresión', badge: 'Stock verificado', stock: 65, cost: 4.20, margin: 24, active: true, images: [makeProductIllustration('#FAF6F1', '#E88D67', 'paper', 'RESMA PAPEL HP CARTA')], specs: ['Tamaño Carta • 75 g/m²', 'Venta por unidad o caja'] },
+        { id: 'p8', sku: 'GAN-65W', name: 'Cargador Rápido GaN 65W Multipuerto (2x USB-C + USB-A)', category: 'Gadgets', badge: 'Stock verificado', stock: 19, cost: 14.00, margin: 35, active: true, images: [makeProductIllustration('#FAF6F1', '#E59577', 'charger', 'CARGADOR GAN 65W')], specs: ['Tecnología GaN compacta', 'Carga laptops y móviles'] }
+      ],
+      orders: [
+        { id: 'ORD-1001', date: '13 Dic, 10:15 AM', customerName: 'Carlos Mendoza', customerPhone: '0414-5551234', customerId: 'V-18452910', address: 'Av. Las Delicias, Torre Empresarial', items: [{ productId: 'p1', sku: 'EP-300W', name: 'Estación de Energía Portátil 300Wh / 300W Onda Pura', qty: 1, price: 220.00, cost: 180.00 }], subtotal: 220.00, totalUSD: 220.00, exchangeRate: 48.50, totalBs: 10670.00, totalCost: 180.00, netProfit: 40.00, status: 'ENTREGADA', paymentRef: 'PM-992831' }
+      ]
+    };
+
+    const ORDER_STATUSES = ['SOLICITADA', 'CONFIRMADA_PAGO', 'PAGO_EN_REVISION', 'EN_DESPACHO', 'EN_RUTA', 'ENTREGADA', 'CANCELADA'];
+
+    const SOCIAL_SVG_ICONS = {
+      whatsapp: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2z"/></svg>`,
+      telegram: `<svg class="w-4 h-4 shrink-0 text-sky-500" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zm5.2 8.2-1.8 8.5c-.1.6-.5.7-1 .4l-2.8-2.1-1.3 1.3c-.2.2-.3.3-.6.3l.2-2.9 5.3-4.8c.2-.2-.1-.3-.3-.1l-6.5 4.1-2.8-.9c-.6-.2-.6-.6.1-.9l11-4.2c.5-.2 1 .1.6 1z"/></svg>`
+    };
+
+    let appState = loadState();
+    let isAdminAuthenticated = sessionStorage.getItem('aureatech_admin_auth') === '1';
+    let cart = [];
+    let selectedCategory = 'Todos';
+    let lastCreatedOrder = null;
+    let chatMessages = [];
+    let chatOpen = false;
+    let botDockVisible = true;
+    let selectedStoreRatingStar = 0;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            ...DEFAULT_STATE,
+            ...parsed,
+            activeTab: 'vitrina',
+            theme: { ...DEFAULT_STATE.theme, ...(parsed.theme || {}) },
+            config: { ...DEFAULT_STATE.config, ...(parsed.config || {}), directAdvisory: { ...DEFAULT_STATE.config.directAdvisory, ...((parsed.config && parsed.config.directAdvisory) || {}) } },
+            analytics: { ...DEFAULT_STATE.analytics, ...(parsed.analytics || {}) },
+            experienceRating: { ...DEFAULT_STATE.experienceRating, ...(parsed.experienceRating || {}) },
+            bot: { ...DEFAULT_STATE.bot, ...(parsed.bot || {}) }
+          };
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+    }
+
+    function setText(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
+    function setHTML(id, val) { const el = document.getElementById(id); if (el) el.innerHTML = val; }
+    function formatUSD(val) { return '$' + Number(val || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function formatBs(usdVal) { return 'Bs. ' + (Number(usdVal || 0) * (Number(appState.config.exchangeRate) || 1)).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function calculateSellingPrice(cost, margin) { const m = Math.min(95, Math.max(1, Number(margin) || 20)); return Math.ceil(((Number(cost) || 0) / (1 - m / 100)) * 2) / 2; }
+    function refreshIcons() { if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons(); }
+    function renderIconBadge(iconKey, extraClass = 'w-4 h-4 shrink-0') {
+      const k = String(iconKey || 'share-2').trim();
+      if (SOCIAL_SVG_ICONS[k]) return SOCIAL_SVG_ICONS[k];
+      if (/^[a-z0-9-]+$/i.test(k)) return `<i data-lucide="${k}" class="${extraClass}"></i>`;
+      return `<span class="text-sm leading-none">${k}</span>`;
+    }
+
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      if (!c) return;
+      const d = document.createElement('div');
+      const cls = type === 'success' ? 'bg-emerald-900 text-white border-emerald-700' : type === 'error' ? 'bg-rose-900 text-white border-rose-700' : 'theme-surface border theme-border';
+      d.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-semibold animate-enter ${cls}`;
+      d.textContent = msg;
+      c.appendChild(d);
+      setTimeout(() => d.remove(), 3200);
+    }
+
+    /* ======== ACCESO ADMIN CON CLAVE ======== */
+    function updateAdminUIState() {
+      const navBtn = document.getElementById('nav-desktop-admin');
+      const lockIcon = document.getElementById('admin-lock-icon');
+      const lockLabel = document.getElementById('admin-lock-label');
+      if (navBtn) {
+        navBtn.classList.toggle('hidden', !isAdminAuthenticated);
+        navBtn.classList.toggle('flex', isAdminAuthenticated);
+      }
+      if (lockIcon) lockIcon.setAttribute('data-lucide', isAdminAuthenticated ? 'unlock' : 'lock');
+      if (lockLabel) lockLabel.textContent = isAdminAuthenticated ? 'Panel' : 'Admin';
+      refreshIcons();
+    }
+
+    function openAdminGate() {
+      if (isAdminAuthenticated) {
+        switchTab('admin');
+        return;
+      }
+      const m = document.getElementById('admin-login-modal');
+      const err = document.getElementById('admin-login-error');
+      const inp = document.getElementById('admin-login-input');
+      if (err) err.classList.add('hidden');
+      if (inp) inp.value = '';
+      if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+      setTimeout(() => inp && inp.focus(), 80);
+    }
+
+    function closeAdminLoginModal() {
+      const m = document.getElementById('admin-login-modal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function submitAdminLogin(e) {
+      e.preventDefault();
+      const val = document.getElementById('admin-login-input')?.value || '';
+      const validPass = appState.adminPassword || DEFAULT_ADMIN_PASS;
+      if (val === validPass) {
+        isAdminAuthenticated = true;
+        sessionStorage.setItem('aureatech_admin_auth', '1');
+        closeAdminLoginModal();
+        updateAdminUIState();
+        switchTab('admin');
+        showToast('Sesión de administrador iniciada', 'success');
+      } else {
+        document.getElementById('admin-login-error')?.classList.remove('hidden');
+      }
+    }
+
+    function logoutAdmin() {
+      isAdminAuthenticated = false;
+      sessionStorage.removeItem('aureatech_admin_auth');
+      updateAdminUIState();
+      switchTab('vitrina');
+      showToast('Sesión cerrada', 'info');
+    }
+
+    /* ======== NAVEGACIÓN PRINCIPAL ======== */
+    function switchTab(tabName) {
+      if (tabName === 'admin' && !isAdminAuthenticated) {
+        openAdminGate();
+        return;
+      }
+      const normalized = ['vitrina', 'ordenes', 'admin'].includes(tabName) ? tabName : 'vitrina';
+      appState.activeTab = normalized;
+      ['vitrina', 'ordenes', 'admin'].forEach(k => {
+        const sec = document.getElementById(`view-${k}`);
+        if (!sec) return;
+        const active = k === normalized;
+        sec.classList.toggle('hidden', !active);
+        sec.style.display = active ? 'flex' : 'none';
+      });
+      document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-tab') === normalized));
+      if (normalized === 'vitrina') renderStorefront();
+      if (normalized === 'ordenes') renderTrackingPills();
+      if (normalized === 'admin') renderAdminAll();
+      refreshIcons();
+    }
+
+    /* ======== PANEL ADMIN ======== */
+    function switchAdminSubtab(name) {
+      ['productos', 'ordenes', 'config'].forEach(k => {
+        document.getElementById(`admintab-${k}`)?.classList.toggle('hidden', k !== name);
+      });
+      document.querySelectorAll('.admin-subtab[data-admintab]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-admintab') === name);
+      });
+      refreshIcons();
+    }
+
+    function renderAdminAll() {
+      const sales = appState.orders.filter(o => o.status !== 'CANCELADA').reduce((a, o) => a + Number(o.totalUSD || 0), 0);
+      const profit = appState.orders.filter(o => o.status !== 'CANCELADA').reduce((a, o) => a + Number(o.netProfit || 0), 0);
+      const activeOrders = appState.orders.filter(o => !['ENTREGADA', 'CANCELADA'].includes(o.status)).length;
+      const stats = getExperienceRatingStats();
+      setText('admin-kpi-sales', formatUSD(sales));
+      setText('admin-kpi-profit', formatUSD(profit));
+      setText('admin-kpi-orders', String(activeOrders));
+      setText('admin-kpi-stars', `★ ${stats.avg.toFixed(1)}`);
+
+      // Tabla productos
+      setHTML('admin-products-tbody', appState.products.map(p => {
+        const pvp = calculateSellingPrice(p.cost, p.margin);
+        return `
+          <tr>
+            <td class="py-2.5 pr-3 font-mono">${p.sku}</td>
+            <td class="py-2.5 pr-3 font-bold">${p.name}</td>
+            <td class="py-2.5 pr-3 theme-text-muted">${p.category}</td>
+            <td class="py-2.5 pr-3">${formatUSD(p.cost)}</td>
+            <td class="py-2.5 pr-3">${p.margin}%</td>
+            <td class="py-2.5 pr-3 font-bold">${formatUSD(pvp)}</td>
+            <td class="py-2.5 pr-3">${p.stock}</td>
+            <td class="py-2.5 pr-3">${p.active ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">Visible</span>' : '<span class="px-2 py-0.5 rounded-full bg-gray-200 text-gray-600 font-bold">Oculto</span>'}</td>
+            <td class="py-2.5 text-right whitespace-nowrap space-x-1">
+              <button type="button" onclick="openProductEditor('${p.id}')" class="px-2.5 py-1 rounded-lg theme-subtle border theme-border font-bold">Editar</button>
+              <button type="button" onclick="deleteAdminProduct('${p.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 font-bold">Borrar</button>
+            </td>
+          </tr>
+        `;
+      }).join(''));
+
+      // Lista órdenes
+      setHTML('admin-orders-list', appState.orders.length ? appState.orders.map(o => `
+        <div class="p-4 rounded-2xl theme-subtle border theme-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div class="space-y-1">
+            <p class="font-bold text-sm">#${o.id} • ${o.customerName} (${o.customerPhone})</p>
+            <p class="theme-text-muted">${o.address} • Total: <strong>${formatUSD(o.totalUSD)}</strong> (${formatBs(o.totalUSD)})</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select onchange="updateOrderStatus('${o.id}', this.value)" class="px-3 py-2 theme-surface border theme-border rounded-xl font-bold">
+              ${ORDER_STATUSES.map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+      `).join('') : '<p class="text-xs theme-text-muted">No hay órdenes todavía.</p>');
+
+      // Config inputs
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setVal('cfg-store-name', appState.config.storeName || '');
+      setVal('cfg-tagline', appState.config.tagline || '');
+      setVal('cfg-exchange-rate', appState.config.exchangeRate || 48.5);
+      setVal('cfg-whatsapp', appState.config.whatsapp || '');
+      setVal('cfg-hero-title', appState.config.heroTitle || '');
+      setVal('cfg-pago-movil', appState.config.pagoMovil || '');
+      setVal('cfg-accent-color', appState.theme.accentPrimary || '#E88D67');
+      setVal('cfg-admin-pin', '');
+    }
+
+    function openProductEditor(id = null) {
+      const p = id ? appState.products.find(x => x.id === id) : null;
+      setText('admin-prod-modal-title', p ? 'Editar Producto' : 'Nuevo Producto');
+      document.getElementById('ap-id').value = p ? p.id : '';
+      document.getElementById('ap-sku').value = p ? p.sku : '';
+      document.getElementById('ap-category').value = p ? p.category : 'Respaldo Energético';
+      document.getElementById('ap-name').value = p ? p.name : '';
+      document.getElementById('ap-cost').value = p ? p.cost : '';
+      document.getElementById('ap-margin').value = p ? p.margin : 25;
+      document.getElementById('ap-stock').value = p ? p.stock : 10;
+      document.getElementById('ap-specs').value = p ? (p.specs || []).join('\n') : '';
+      document.getElementById('ap-active').checked = p ? !!p.active : true;
+      const m = document.getElementById('admin-product-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeProductEditor() {
+      const m = document.getElementById('admin-product-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function saveAdminProduct(e) {
+      e.preventDefault();
+      const id = document.getElementById('ap-id').value.trim();
+      const sku = document.getElementById('ap-sku').value.trim();
+      const category = document.getElementById('ap-category').value;
+      const name = document.getElementById('ap-name').value.trim();
+      const cost = Number(document.getElementById('ap-cost').value) || 0;
+      const margin = Number(document.getElementById('ap-margin').value) || 20;
+      const stock = Number(document.getElementById('ap-stock').value) || 0;
+      const specs = document.getElementById('ap-specs').value.split('\n').map(s => s.trim()).filter(Boolean);
+      const active = document.getElementById('ap-active').checked;
+
+      if (id) {
+        const idx = appState.products.findIndex(x => x.id === id);
+        if (idx >= 0) appState.products[idx] = { ...appState.products[idx], sku, category, name, cost, margin, stock, specs, active };
+      } else {
+        const iconMap = { 'Respaldo Energético': 'battery', 'Redes y Conectividad': 'router', 'Oficina e Impresión': 'toner', 'Gadgets': 'charger' };
+        appState.products.unshift({
+          id: 'p_' + Date.now(), sku, category, name, badge: 'Stock verificado', cost, margin, stock, specs, active,
+          images: [makeProductIllustration('#FAF6F1', appState.theme.accentPrimary, iconMap[category] || 'battery', sku)]
+        });
+      }
+      saveState();
+      closeProductEditor();
+      renderAdminAll();
+      renderStorefront();
+      showToast('Producto guardado', 'success');
+    }
+
+    function deleteAdminProduct(id) {
+      if (!confirm('¿Eliminar este producto del catálogo?')) return;
+      appState.products = appState.products.filter(p => p.id !== id);
+      saveState();
+      renderAdminAll();
+      renderStorefront();
+      showToast('Producto eliminado', 'info');
+    }
+
+    function updateOrderStatus(orderId, newStatus) {
+      const o = appState.orders.find(x => x.id === orderId);
+      if (o) {
+        o.status = newStatus;
+        saveState();
+        renderAdminAll();
+        showToast(`Orden #${orderId} → ${newStatus}`, 'success');
+      }
+    }
+
+    function saveAdminConfig() {
+      appState.config.storeName = document.getElementById('cfg-store-name').value.trim() || appState.config.storeName;
+      appState.config.tagline = document.getElementById('cfg-tagline').value.trim();
+      const newRate = Number(document.getElementById('cfg-exchange-rate').value);
+      if (newRate > 0) {
+        appState.config.exchangeRate = newRate;
+        appState.config.bcvSource = 'Manual Admin';
+        appState.config.bcvUpdatedAt = new Date().toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
+      }
+      appState.config.whatsapp = document.getElementById('cfg-whatsapp').value.trim();
+      appState.config.directAdvisory.target = appState.config.whatsapp;
+      appState.config.heroTitle = document.getElementById('cfg-hero-title').value.trim();
+      appState.config.pagoMovil = document.getElementById('cfg-pago-movil').value.trim();
+      appState.theme.accentPrimary = document.getElementById('cfg-accent-color').value || '#E88D67';
+
+      const newPin = document.getElementById('cfg-admin-pin').value.trim();
+      if (newPin) appState.adminPassword = newPin;
+
+      saveState();
+      applyThemeAndBrand();
+      renderStorefront();
+      renderAdminAll();
+      showToast('Configuración guardada', 'success');
+    }
+
+    function resetDemoData() {
+      if (!confirm('¿Restaurar todos los datos y productos por defecto?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      appState = loadState();
+      applyThemeAndBrand();
+      renderStorefront();
+      renderAdminAll();
+      showToast('Datos restaurados', 'info');
+    }
+
+    /* ======== TIENDA (CLIENTE) ======== */
+    function buildDirectAdvisoryHref() {
+      const adv = appState.config.directAdvisory || DEFAULT_STATE.config.directAdvisory;
+      const msg = encodeURIComponent(adv.message || 'Hola, necesito asesoría directa.');
+      const digits = String(adv.target || appState.config.whatsapp || '').replace(/\D/g, '');
+      return `https://wa.me/${digits || appState.config.whatsapp}?text=${msg}`;
+    }
+
+    function handleDirectAdvisoryClick() {}
+
+    function applyDirectAdvisoryUI() {
+      const adv = appState.config.directAdvisory || DEFAULT_STATE.config.directAdvisory;
+      const href = buildDirectAdvisoryHref();
+      const iconHTML = renderIconBadge(adv.icon || 'whatsapp');
+      ['tier2-direct-advisory-btn', 'hero-direct-advisory-pill', 'hero-whatsapp-link', 'chat-human-wa-link'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.href = href;
+      });
+      setHTML('tier2-advisory-icon-slot', iconHTML);
+      setHTML('hero-advisory-icon-slot', iconHTML);
+      setHTML('card-advisory-icon-slot', iconHTML);
+      setHTML('bot-advisory-icon-slot', iconHTML);
+    }
+
+    function renderShareDropdownMenu() {
+      const container = document.getElementById('share-store-options-container');
+      if (!container) return;
+      const opts = (appState.config.shareOptions || []).filter(o => o.enabled !== false);
+      container.innerHTML = opts.map(opt => `
+        <button type="button" onclick="shareStoreOptionById('${opt.id}')" class="w-full px-3 py-2.5 rounded-2xl theme-subtle hover:opacity-90 flex items-center gap-2.5 text-xs font-bold">
+          ${renderIconBadge(opt.icon)}<span>${opt.label}</span>
+        </button>
+      `).join('');
+      refreshIcons();
+    }
+
+    function toggleShareDropdown(event, forceState = null) {
+      if (event) event.stopPropagation();
+      const menu = document.getElementById('share-store-menu');
+      if (!menu) return;
+      const open = forceState !== null ? forceState : menu.classList.contains('hidden');
+      if (open) renderShareDropdownMenu();
+      menu.classList.toggle('hidden', !open);
+      refreshIcons();
+    }
+
+    async function shareStoreOptionById(id) {
+      const opt = (appState.config.shareOptions || []).find(o => o.id === id);
+      if (!opt) return;
+      const fullText = `${appState.config.storeName} — ${appState.config.shareMessage} ${window.location.href}`;
+      if (opt.action === 'native' && navigator.share) {
+        try { await navigator.share({ title: appState.config.storeName, text: fullText, url: window.location.href }); } catch (e) {}
+      } else if (opt.urlTemplate) {
+        window.open(opt.urlTemplate.replace(/\{FULL_TEXT\}/g, encodeURIComponent(fullText)).replace(/\{URL\}/g, encodeURIComponent(window.location.href)).replace(/\{TEXT\}/g, encodeURIComponent(appState.config.storeName)), '_blank', 'noopener');
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(fullText).catch(() => {});
+        showToast('Enlace copiado', 'success');
+      }
+      toggleShareDropdown(null, false);
+    }
+
+    function updateExchangeRateUI() {
+      const rate = Number(appState.config.exchangeRate) || 48.50;
+      const fmt = rate.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      setText('header-exchange-rate', `Bs. ${fmt} / $`);
+      setHTML('banner-exchange-rate', `Bs. ${fmt} <span class="text-xs font-normal theme-text-muted">/ USD</span>`);
+      setText('banner-bcv-meta', `${appState.config.bcvSource || 'BCV Oficial'} • ${appState.config.bcvUpdatedAt || 'Hoy'}`);
+    }
+
+    async function fetchOfficialBCVRate(showNotification = false) {
+      const icon = document.getElementById('bcv-sync-icon');
+      if (icon) icon.classList.add('animate-spin');
+      try {
+        const res = await fetch('https://ve.dolarapi.com/v1/dolares/oficial');
+        if (res.ok) {
+          const data = await res.json();
+          const val = Number(data?.promedio || data?.venta || data?.valor);
+          if (val > 5) {
+            appState.config.exchangeRate = Math.round(val * 100) / 100;
+            appState.config.bcvSource = 'BCV Oficial (En vivo)';
+            appState.config.bcvUpdatedAt = new Date().toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
+            saveState();
+            renderStorefront();
+            if (showNotification) showToast(`Tasa BCV actualizada: Bs. ${appState.config.exchangeRate}`, 'success');
+          }
+        }
+      } catch (e) {}
+      if (icon) icon.classList.remove('animate-spin');
+      updateExchangeRateUI();
+    }
+
+    function applyThemeAndBrand() {
+      try {
+        const t = appState.theme;
+        const root = document.documentElement;
+        root.style.setProperty('--bg-main', t.bgMain);
+        root.style.setProperty('--bg-surface', t.bgSurface);
+        root.style.setProperty('--bg-subtle', t.bgSubtle);
+        root.style.setProperty('--border-color', t.borderColor);
+        root.style.setProperty('--text-main', t.textMain);
+        root.style.setProperty('--text-muted', t.textMuted);
+        root.style.setProperty('--accent-primary', t.accentPrimary);
+        root.style.setProperty('--accent-soft', t.accentSoft);
+        root.style.setProperty('--accent-text', t.accentText);
+        const logoWrapper = document.getElementById('header-logo-wrapper');
+        if (logoWrapper) {
+          logoWrapper.style.width = `${t.logoSize || 52}px`;
+          logoWrapper.style.height = `${t.logoSize || 52}px`;
+          logoWrapper.className = 'shrink-0 flex items-center justify-center overflow-hidden rounded-2xl border theme-border theme-subtle';
+          logoWrapper.innerHTML = t.logoImage ? `<img src="${t.logoImage}" class="w-full h-full object-contain p-1" />` : `<i data-lucide="${t.brandIcon || 'sparkles'}" class="w-6 h-6"></i>`;
+        }
+        setText('header-store-name', appState.config.storeName);
+        setText('header-store-tagline', appState.config.tagline);
+        setText('hero-pill-text', t.heroPillText);
+        setText('hero-title', appState.config.heroTitle);
+        setText('hero-subtitle', appState.config.heroSubtitle);
+        setText('chat-header-name', appState.bot.name);
+        setText('chat-header-role', appState.bot.role);
+        applyDirectAdvisoryUI();
+        renderShareDropdownMenu();
+        updateExchangeRateUI();
+        renderStoreRatingWidget();
+        updateBotDockVisibility();
+        updateAdminUIState();
+      } catch (e) {}
+    }
+
+    function incrementPageViews() {
+      appState.analytics.pageViews = (Number(appState.analytics.pageViews) || 0) + 1;
+      saveState();
+      setText('store-views-pill', `${appState.analytics.pageViews} visitas`);
+    }
+
+    function getExperienceRatingStats() {
+      const reviews = appState.experienceRating?.reviews || [];
+      const count = reviews.length;
+      const avg = count ? reviews.reduce((a, r) => a + Number(r.stars || 0), 0) / count : 5;
+      return { avg, count, reviews };
+    }
+
+    function renderStoreRatingWidget() {
+      const stats = getExperienceRatingStats();
+      setText('rating-widget-summary', `★ ${stats.avg.toFixed(1)} / 5.0 (${stats.count} valoraciones)`);
+      setText('store-views-pill', `${appState.analytics.pageViews || 0} visitas`);
+      paintStarsVisual(selectedStoreRatingStar);
+    }
+
+    function paintStarsVisual(activeCount) {
+      document.querySelectorAll('#store-stars-buttons [data-star]').forEach(icon => {
+        const v = Number(icon.getAttribute('data-star'));
+        icon.classList.toggle('text-amber-500', v <= activeCount);
+        icon.classList.toggle('fill-amber-500', v <= activeCount);
+      });
+    }
+
+    function hoverStar(v) { paintStarsVisual(v); }
+    function resetStarHover() { paintStarsVisual(selectedStoreRatingStar); }
+    function selectStoreStar(v) { selectedStoreRatingStar = v; paintStarsVisual(v); setText('selected-star-label', `${v} ★ seleccionadas`); }
+
+    function submitStoreExperienceRating() {
+      if (!selectedStoreRatingStar) { showToast('Elige de 1 a 5 estrellas', 'error'); return; }
+      const comment = document.getElementById('store-rating-comment')?.value.trim() || 'Sin comentario';
+      appState.experienceRating.reviews.unshift({ stars: selectedStoreRatingStar, comment, date: 'Hoy' });
+      saveState();
+      selectedStoreRatingStar = 0;
+      document.getElementById('store-rating-comment').value = '';
+      renderStoreRatingWidget();
+      showToast('¡Gracias por tu valoración!', 'success');
+    }
+
+    function getCategoryMeta(cat) {
+      const map = { 'Todos': { icon: 'layout-grid' }, 'Respaldo Energético': { icon: 'battery-charging' }, 'Redes y Conectividad': { icon: 'wifi' }, 'Oficina e Impresión': { icon: 'printer' }, 'Gadgets': { icon: 'smartphone' } };
+      return map[cat] || { icon: 'tag' };
+    }
+
+    function selectCategory(cat) { selectedCategory = cat; renderStorefront(); }
+    function clearSearch() { const i = document.getElementById('search-input'); if (i) i.value = ''; renderStorefront(); }
+
+    function renderStorefront() {
+      const cats = ['Todos', 'Respaldo Energético', 'Redes y Conectividad', 'Oficina e Impresión', 'Gadgets'];
+      setHTML('category-pills', cats.map(cat => `<button type="button" onclick="selectCategory('${cat}')" style="padding: var(--category-pad-y) var(--category-pad-x);" class="rounded-2xl text-xs sm:text-sm font-semibold whitespace-nowrap border ${selectedCategory === cat ? 'theme-accent-bg border-transparent' : 'theme-surface theme-border theme-text-muted'}"><i data-lucide="${getCategoryMeta(cat).icon}" class="w-4 h-4 inline mr-1.5"></i>${cat}</button>`).join(''));
+
+      const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+      document.getElementById('clear-search-btn')?.classList.toggle('hidden', !q);
+
+      const list = appState.products.filter(p => p.active && (selectedCategory === 'Todos' || p.category === selectedCategory) && (!q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q)));
+      setText('products-count-label', `${list.length} artículo${list.length === 1 ? '' : 's'} disponible${list.length === 1 ? '' : 's'}`);
+
+      setHTML('products-grid', list.map(prod => {
+        const priceUSD = calculateSellingPrice(prod.cost, prod.margin);
+        const cover = prod.images?.[0] || makeProductIllustration('#FAF6F1', '#E88D67', 'battery', prod.sku);
+        return `<article class="theme-card overflow-hidden flex flex-col justify-between group"><div><div onclick="openProductDetail('${prod.id}')" class="relative aspect-[4/3] w-full theme-subtle overflow-hidden cursor-pointer border-b theme-border"><img src="${cover}" alt="${prod.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" /><span class="editable-title-bubble absolute top-3 left-3 font-semibold theme-surface/95 border theme-border">${prod.badge}</span></div><div class="p-4 pb-2 space-y-2"><div class="flex justify-between text-[11px] theme-text-muted"><span>${prod.category}</span><span class="font-mono">${prod.sku}</span></div><h3 onclick="openProductDetail('${prod.id}')" class="text-sm font-bold cursor-pointer line-clamp-2">${prod.name}</h3><p class="text-xs theme-text-muted line-clamp-2">${prod.specs?.[0] || ''}</p></div></div><div class="p-4 pt-2 space-y-3"><div class="pt-2.5 border-t theme-border flex items-end justify-between"><div><span class="text-lg font-extrabold">${formatUSD(priceUSD)}</span><span class="block text-xs theme-text-muted">${formatBs(priceUSD)}</span></div><button type="button" onclick="openProductDetail('${prod.id}')" class="text-xs font-semibold theme-text-muted">Ficha</button></div><button type="button" onclick="addToCart('${prod.id}')" class="w-full py-2.5 px-3 theme-btn theme-accent-bg font-bold text-xs sm:text-sm">Agregar a la bolsa</button></div></article>`;
+      }).join(''));
+      refreshIcons();
+    }
+
+    function openProductDetail(id) {
+      const prod = appState.products.find(p => p.id === id);
+      if (!prod) return;
+      const priceUSD = calculateSellingPrice(prod.cost, prod.margin);
+      const cover = prod.images?.[0] || makeProductIllustration('#FAF6F1', '#E88D67', 'battery', prod.sku);
+      setHTML('product-detail-content', `<div class="flex justify-between border-b theme-border pb-3 mb-4"><span class="text-xs font-mono theme-text-muted">${prod.sku}</span><button type="button" onclick="closeProductDetail()"><i data-lucide="x" class="w-5 h-5"></i></button></div><div class="grid grid-cols-1 md:grid-cols-2 gap-5"><img src="${cover}" class="w-full aspect-[4/3] object-cover rounded-2xl border theme-border" /><div class="space-y-3"><h3 class="text-lg font-bold">${prod.name}</h3><p class="text-2xl font-extrabold">${formatUSD(priceUSD)} <span class="block text-xs theme-text-muted">${formatBs(priceUSD)}</span></p><ul class="text-xs space-y-1">${(prod.specs || []).map(s => `<li>• ${s}</li>`).join('')}</ul><button type="button" onclick="addToCart('${prod.id}'); closeProductDetail();" class="w-full py-3 theme-btn theme-accent-bg font-bold text-sm">Agregar a la Bolsa</button></div></div>`);
+      const m = document.getElementById('product-detail-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      refreshIcons();
+    }
+
+    function closeProductDetail() {
+      const m = document.getElementById('product-detail-modal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function addToCart(id) {
+      const ex = cart.find(i => i.productId === id);
+      if (ex) ex.qty += 1; else cart.push({ productId: id, qty: 1 });
+      lastCreatedOrder = null;
+      updateCartBadge();
+      showToast('Artículo agregado a tu bolsa', 'success');
+    }
+
+    function updateCartBadge() { setText('cart-badge', cart.reduce((a, i) => a + i.qty, 0)); }
+
+    function toggleCart(open) {
+      const backdrop = document.getElementById('cart-drawer-backdrop');
+      const drawer = document.getElementById('cart-drawer');
+      if (open) { renderCartDrawer(); backdrop.classList.remove('hidden'); requestAnimationFrame(() => drawer.classList.remove('translate-x-full')); }
+      else { drawer.classList.add('translate-x-full'); setTimeout(() => backdrop.classList.add('hidden'), 280); }
+    }
+
+    function renderCartDrawer() {
+      if (lastCreatedOrder) {
+        setHTML('cart-body', `<div class="p-5 rounded-2xl border theme-accent-soft text-center space-y-2"><h4 class="text-lg font-bold">Orden #${lastCreatedOrder.id} solicitada</h4><p class="text-xs theme-text-muted">Total: ${formatUSD(lastCreatedOrder.totalUSD)} / ${formatBs(lastCreatedOrder.totalUSD)}</p><p class="text-xs pt-2 font-semibold">${appState.config.pagoMovil}</p></div>`);
+        return;
+      }
+      if (!cart.length) { setHTML('cart-body', `<p class="text-center py-10 text-sm theme-text-muted">Tu bolsa está vacía.</p>`); return; }
+      let subtotal = 0;
+      const items = cart.map(i => {
+        const p = appState.products.find(x => x.id === i.productId);
+        if (!p) return '';
+        const u = calculateSellingPrice(p.cost, p.margin);
+        subtotal += u * i.qty;
+        return `<div class="p-3 rounded-2xl theme-subtle border theme-border flex justify-between text-xs"><span class="font-bold">${i.qty}x ${p.name}</span><span>${formatUSD(u * i.qty)}</span></div>`;
+      }).join('');
+      setHTML('cart-body', `<div class="space-y-2">${items}</div><form onsubmit="submitDropshippingOrder(event)" class="space-y-2.5 pt-3 border-t theme-border"><input id="checkout-name" required placeholder="Nombre completo" class="w-full px-3 py-2 theme-subtle border theme-border rounded-xl text-xs" /><input id="checkout-ci" required placeholder="Cédula / RIF" class="w-full px-3 py-2 theme-subtle border theme-border rounded-xl text-xs" /><input id="checkout-phone" required placeholder="WhatsApp" class="w-full px-3 py-2 theme-subtle border theme-border rounded-xl text-xs" /><textarea id="checkout-address" rows="2" required placeholder="Dirección o agencia" class="w-full px-3 py-2 theme-subtle border theme-border rounded-xl text-xs"></textarea><p class="text-sm font-bold">Total: ${formatUSD(subtotal)} (${formatBs(subtotal)})</p><button type="submit" class="w-full py-3 theme-btn theme-accent-bg font-bold text-sm">Solicitar Orden</button></form>`);
+    }
+
+    function submitDropshippingOrder(e) {
+      e.preventDefault();
+      let subtotal = 0, totalCost = 0;
+      const items = cart.map(i => {
+        const p = appState.products.find(x => x.id === i.productId);
+        const price = calculateSellingPrice(p.cost, p.margin);
+        subtotal += price * i.qty; totalCost += p.cost * i.qty;
+        return { productId: p.id, sku: p.sku, name: p.name, qty: i.qty, price, cost: p.cost };
+      });
+      const order = {
+        id: `ORD-${1001 + appState.orders.length}`,
+        date: 'Hoy',
+        customerName: document.getElementById('checkout-name').value.trim(),
+        customerId: document.getElementById('checkout-ci').value.trim(),
+        customerPhone: document.getElementById('checkout-phone').value.trim(),
+        address: document.getElementById('checkout-address').value.trim(),
+        items, subtotal, totalUSD: subtotal,
+        exchangeRate: appState.config.exchangeRate,
+        totalBs: subtotal * appState.config.exchangeRate,
+        totalCost, netProfit: subtotal - totalCost,
+        status: 'SOLICITADA', paymentRef: ''
+      };
+      appState.orders.unshift(order);
+      saveState();
+      lastCreatedOrder = order;
+      cart = [];
+      updateCartBadge();
+      renderCartDrawer();
+      showToast(`Orden #${order.id} creada`, 'success');
+    }
+
+    function renderTrackingPills() {
+      const box = document.getElementById('recent-orders-pills');
+      if (!box) return;
+      box.classList.toggle('hidden', !appState.orders.length);
+      setHTML('recent-orders-list', appState.orders.slice(0, 6).map(o => `<button type="button" onclick="document.getElementById('tracking-order-input').value='${o.id}'; searchOrderTracking();" class="px-3 py-1.5 theme-subtle border theme-border rounded-xl text-xs font-mono font-bold">#${o.id}</button>`).join(''));
+    }
+
+    function searchOrderTracking() {
+      const q = (document.getElementById('tracking-order-input')?.value || '').trim().toUpperCase().replace('#', '');
+      const matches = appState.orders.filter(o => o.id.toUpperCase() === q || (o.customerPhone || '').includes(q));
+      setHTML('tracking-result-container', matches.length ? matches.map(o => `<div class="theme-card p-5 space-y-2"><h3 class="font-bold">Orden #${o.id} • ${o.customerName}</h3><p class="text-xs theme-text-muted">Estado: <strong>${o.status}</strong> • Total: ${formatUSD(o.totalUSD)} (${formatBs(o.totalUSD)})</p></div>`).join('') : `<div class="theme-card p-5 text-xs">Sin resultados para ${q}.</div>`);
+    }
+
+    function updateBotDockVisibility() {
+      const w = document.getElementById('chatbot-floating-wrapper');
+      if (!w) return;
+      w.classList.toggle('hidden', !appState.bot.enabled);
+      w.classList.toggle('bot-dock-visible', botDockVisible || chatOpen);
+      w.classList.toggle('bot-dock-hidden', !(botDockVisible || chatOpen));
+    }
+
+    function hideChatBotDock() { if (chatOpen) toggleChatBot(false); botDockVisible = false; updateBotDockVisibility(); }
+    function invokeChatBotFromUser() { botDockVisible = true; updateBotDockVisibility(); toggleChatBot(true); }
+
+    function toggleChatBot(forceState = null) {
+      const win = document.getElementById('chatbot-window');
+      if (!win) return;
+      chatOpen = forceState !== null ? forceState : win.classList.contains('hidden');
+      win.classList.toggle('hidden', !chatOpen);
+      if (chatOpen && !chatMessages.length) resetChatConversation();
+      updateBotDockVisibility();
+      refreshIcons();
+    }
+
+    function resetChatConversation() { chatMessages = [{ sender: 'bot', text: appState.bot.welcomeMessage }]; renderChatMessages(); }
+
+    function renderChatMessages() {
+      setHTML('chat-messages-box', chatMessages.map(m => `<div class="flex ${m.sender === 'user' ? 'justify-end' : 'justify-start'}"><div class="max-w-[85%] px-4 py-2.5 rounded-2xl ${m.sender === 'user' ? 'theme-accent-bg' : 'theme-subtle border theme-border'}">${m.text}</div></div>`).join(''));
+      setHTML('chat-quick-replies', (appState.bot.rules || []).map(r => `<button type="button" onclick="sendQuickChat('${r.label.replace(/'/g, "\\'")}')" class="px-3 py-1 rounded-full theme-surface border theme-border text-[11px] font-semibold whitespace-nowrap">${r.label}</button>`).join(''));
+    }
+
+    function sendQuickChat(t) { processUserChatMessage(t); }
+    function handleChatSubmit(e) { e.preventDefault(); const i = document.getElementById('chat-user-input'); if (!i?.value.trim()) return; const t = i.value.trim(); i.value = ''; processUserChatMessage(t); }
+    function processUserChatMessage(t) {
+      chatMessages.push({ sender: 'user', text: t });
+      const rule = (appState.bot.rules || []).find(r => r.keywords.split(',').some(k => t.toLowerCase().includes(k.trim().toLowerCase())));
+      chatMessages.push({ sender: 'bot', text: rule ? rule.answer : 'Puedo orientarte sobre respaldo eléctrico, redes, tóneres Maxiprint o envíos.' });
+      renderChatMessages();
+    }
+    function rateBotStars(n) { showToast(`Gracias por calificar al asesor con ${n} ★`, 'success'); }
+
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('share-store-dropdown-wrapper');
+      if (wrap && !wrap.contains(e.target)) toggleShareDropdown(null, false);
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      incrementPageViews();
+      applyThemeAndBrand();
+      updateCartBadge();
+      switchTab('vitrina');
+      refreshIcons();
+      if (appState.config.bcvAutoSync !== false) fetchOfficialBCVRate(false);
+    });
+  </script>
+</body>
+</html>
