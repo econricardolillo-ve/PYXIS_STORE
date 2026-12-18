@@ -142,6 +142,21 @@
     .animate-bot-invoked { animation: botFloatPulse 2.4s ease-in-out infinite; }
     .bot-dock-hidden { opacity: 0; transform: translateY(18px) scale(0.92); pointer-events: none; }
     .bot-dock-visible { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+
+    :root {
+      --product-card-alpha: 1;
+      --neon-border-enabled: 0;
+      --neon-color: #E88D67;
+    }
+    #products-grid .theme-card {
+      background-color: color-mix(in srgb, var(--bg-surface) calc(var(--product-card-alpha) * 100%), transparent);
+      backdrop-filter: blur(calc((1 - var(--product-card-alpha)) * 18px));
+    }
+    .neon-mode #products-grid .theme-card,
+    .neon-mode .theme-card.neon-target {
+      border-color: var(--neon-color) !important;
+      box-shadow: 0 0 12px color-mix(in srgb, var(--neon-color) 55%, transparent), inset 0 0 8px color-mix(in srgb, var(--neon-color) 20%, transparent);
+    }
   </style>
 </head>
 
@@ -472,8 +487,17 @@
           </div>
         </div>
         <div class="theme-card p-5 space-y-4">
-          <h3 class="text-sm font-bold">Rendimiento Operativo y Sincronización con Google</h3>
-          <div id="admin-performance-metrics" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"></div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold">Rendimiento Operativo, Reinicio Individual y Sincronización Google</h3>
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <button type="button" onclick="resetStatMetric('views')" class="px-2.5 py-1.5 rounded-xl theme-subtle border theme-border font-bold">Reiniciar Visitas</button>
+              <button type="button" onclick="resetStatMetric('orders')" class="px-2.5 py-1.5 rounded-xl theme-subtle border theme-border font-bold">Reiniciar Órdenes/Ventas</button>
+              <button type="button" onclick="resetStatMetric('reviews')" class="px-2.5 py-1.5 rounded-xl theme-subtle border theme-border font-bold">Reiniciar Reseñas</button>
+              <button type="button" onclick="resetStatMetric('stock')" class="px-2.5 py-1.5 rounded-xl theme-subtle border theme-border font-bold">Reiniciar Alertas Stock</button>
+              <button type="button" onclick="resetStatMetric('all')" class="px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 font-bold">Reiniciar Todo</button>
+            </div>
+          </div>
+          <div id="admin-performance-metrics" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs"></div>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t theme-border text-xs">
             <div class="md:col-span-2">
               <label class="font-bold theme-text-muted">URL Google Apps Script / Sheets Webhook</label>
@@ -612,6 +636,64 @@
           <div class="md:col-span-3">
             <label class="font-bold theme-text-muted">Imagen de Fondo (URL opcional)</label>
             <input id="cfg-bg-image" type="url" placeholder="https://..." class="w-full mt-1 px-3.5 py-2.5 theme-subtle border theme-border rounded-xl" />
+          </div>
+        </div>
+        <div class="space-y-4 pt-4 border-t theme-border text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-bold text-sm">Paleta Rápida, Transparencia de Tarjetas y Efecto Neón</h4>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="applyColorPalettePreset('warm')" class="px-3 py-1.5 rounded-xl border theme-border theme-subtle font-bold">Cálida Beige/Peach</button>
+              <button type="button" onclick="applyColorPalettePreset('cyber')" class="px-3 py-1.5 rounded-xl border theme-border theme-subtle font-bold">Cyber Neón</button>
+              <button type="button" onclick="applyColorPalettePreset('ocean')" class="px-3 py-1.5 rounded-xl border theme-border theme-subtle font-bold">Océano Glass</button>
+              <button type="button" onclick="applyColorPalettePreset('mono')" class="px-3 py-1.5 rounded-xl border theme-border theme-subtle font-bold">Minimal Negro/Blanco</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="font-bold theme-text-muted">Transparencia Ventanas de Producto (%)</label>
+              <input id="cfg-card-alpha" type="range" min="25" max="100" value="100" oninput="previewCardEffects()" class="w-full mt-2" />
+              <span id="cfg-card-alpha-label" class="text-[11px] theme-text-muted">100% opaco</span>
+            </div>
+            <div class="flex items-center gap-2 pt-4">
+              <input id="cfg-neon-enabled" type="checkbox" onchange="previewCardEffects()" class="w-4 h-4" />
+              <label for="cfg-neon-enabled" class="font-bold">Activar bordes con efecto Neón</label>
+            </div>
+            <div>
+              <label class="font-bold theme-text-muted">Color Neón (o usar color de acento)</label>
+              <div class="flex items-center gap-2 mt-1">
+                <input id="cfg-neon-color" type="color" value="#E88D67" oninput="previewCardEffects()" class="h-10 w-16 p-1 theme-subtle border theme-border rounded-xl cursor-pointer" />
+                <button type="button" onclick="syncNeonWithAccent()" class="px-3 py-2 rounded-xl theme-subtle border theme-border font-bold">Igualar a Acento</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="space-y-3 pt-4 border-t theme-border text-xs">
+          <h4 class="font-bold text-sm">Editor de Todos los Títulos de la Tienda</h4>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="font-bold theme-text-muted">Badge Oficial Header</label>
+              <input id="cfg-title-badge" type="text" class="w-full mt-1 px-3 py-2 theme-subtle border theme-border rounded-xl" />
+            </div>
+            <div>
+              <label class="font-bold theme-text-muted">Subtítulo / Descripción Hero</label>
+              <input id="cfg-hero-subtitle" type="text" class="w-full mt-1 px-3 py-2 theme-subtle border theme-border rounded-xl" />
+            </div>
+            <div>
+              <label class="font-bold theme-text-muted">Título Widget Valoraciones</label>
+              <input id="cfg-rating-title" type="text" class="w-full mt-1 px-3 py-2 theme-subtle border theme-border rounded-xl" />
+            </div>
+            <div>
+              <label class="font-bold theme-text-muted">Subtítulo Widget Valoraciones</label>
+              <input id="cfg-rating-subtitle" type="text" class="w-full mt-1 px-3 py-2 theme-subtle border theme-border rounded-xl" />
+            </div>
+            <div>
+              <label class="font-bold theme-text-muted">Etiqueta Botón Compartir</label>
+              <input id="cfg-label-share" type="text" class="w-full mt-1 px-3 py-2 theme-subtle border theme-border rounded-xl" />
+            </div>
+            <div>
+              <label class="font-bold theme-text-muted">Etiqueta Botón Asesoría Directa</label>
+              <input id="cfg-label-advisory" type="text" class="w-full mt-1 px-3 py-2 theme-subtle border theme-border rounded-xl" />
+            </div>
           </div>
         </div>
         <div class="flex flex-wrap gap-3 pt-2 border-t theme-border">
@@ -1904,6 +1986,127 @@
           bgLayer.style.opacity = '0';
         }
       }
+    };
+
+
+    function applyColorPalettePreset(preset) {
+      const presets = {
+        warm: { bgMain: '#FAF6F1', bgSurface: '#FFFFFF', bgSubtle: '#F4EDE4', accentPrimary: '#E88D67', neonColor: '#E88D67', neonEnabled: false },
+        cyber: { bgMain: '#0D1117', bgSurface: '#161B22', bgSubtle: '#21262D', accentPrimary: '#00F5D4', neonColor: '#00F5D4', neonEnabled: true },
+        ocean: { bgMain: '#EAF4F8', bgSurface: '#FFFFFF', bgSubtle: '#D7EBF2', accentPrimary: '#0284C7', neonColor: '#38BDF8', neonEnabled: true },
+        mono: { bgMain: '#F5F5F4', bgSurface: '#FFFFFF', bgSubtle: '#E7E5E4', accentPrimary: '#18181B', neonColor: '#18181B', neonEnabled: false }
+      };
+      const p = presets[preset] || presets.warm;
+      Object.assign(appState.theme, {
+        bgMain: p.bgMain, bgSurface: p.bgSurface, bgSubtle: p.bgSubtle,
+        accentPrimary: p.accentPrimary, neonColor: p.neonColor, neonEnabled: p.neonEnabled
+      });
+      saveState();
+      applyThemeAndBrand();
+      renderAdminAll();
+      showToast(`Paleta ${preset.toUpperCase()} aplicada`, 'success');
+    }
+
+    function syncNeonWithAccent() {
+      appState.theme.neonColor = appState.theme.accentPrimary || '#E88D67';
+      const el = document.getElementById('cfg-neon-color');
+      if (el) el.value = appState.theme.neonColor;
+      previewCardEffects();
+    }
+
+    function previewCardEffects() {
+      const alpha = Number(document.getElementById('cfg-card-alpha')?.value ?? 100);
+      const neonOn = !!document.getElementById('cfg-neon-enabled')?.checked;
+      const neonColor = document.getElementById('cfg-neon-color')?.value || appState.theme.accentPrimary || '#E88D67';
+      appState.theme.cardAlpha = alpha;
+      appState.theme.neonEnabled = neonOn;
+      appState.theme.neonColor = neonColor;
+      const lbl = document.getElementById('cfg-card-alpha-label');
+      if (lbl) lbl.textContent = alpha < 100 ? `${alpha}% opaco (glass/transparencia)` : '100% opaco';
+      const root = document.documentElement;
+      root.style.setProperty('--product-card-alpha', String(alpha / 100));
+      root.style.setProperty('--neon-color', neonColor);
+      document.body.classList.toggle('neon-mode', neonOn);
+    }
+
+    function resetStatMetric(metric) {
+      if (!confirm('¿Reiniciar la métrica seleccionada?')) return;
+      if (metric === 'views' || metric === 'all') appState.analytics.pageViews = 0;
+      if (metric === 'orders' || metric === 'all') { appState.orders = []; cart = []; lastCreatedOrder = null; updateCartBadge(); }
+      if (metric === 'reviews' || metric === 'all') appState.experienceRating.reviews = [];
+      if (metric === 'stock' || metric === 'all') appState.products.forEach(p => { if (Number(p.stock) <= 10) p.stock = 20; });
+      saveState();
+      renderStoreRatingWidget();
+      renderAdminAll();
+      showToast('Métrica reiniciada', 'info');
+    }
+
+    const _origRenderAdminAll_v3 = renderAdminAll;
+    renderAdminAll = function() {
+      _origRenderAdminAll_v3();
+      const validOrders = appState.orders.filter(o => o.status !== 'CANCELADA');
+      const sales = validOrders.reduce((a, o) => a + Number(o.totalUSD || 0), 0);
+      const costTotal = validOrders.reduce((a, o) => a + Number(o.totalCost || 0), 0);
+      const profit = validOrders.reduce((a, o) => a + Number(o.netProfit || 0), 0);
+      const totalUnits = validOrders.reduce((a, o) => a + (o.items || []).reduce((b, it) => b + Number(it.qty || 1), 0), 0);
+      const avgOrderItems = validOrders.length ? totalUnits / validOrders.length : 0;
+      const roiPct = costTotal > 0 ? (profit / costTotal) * 100 : 0;
+      const convRate = appState.analytics.pageViews ? (validOrders.length / appState.analytics.pageViews) * 100 : 0;
+
+      setHTML('admin-performance-metrics', `
+        <div class="p-3.5 rounded-2xl theme-subtle border theme-border"><span class="theme-text-muted">Unidades vendidas</span><p class="text-lg font-extrabold mt-0.5">${totalUnits}</p></div>
+        <div class="p-3.5 rounded-2xl theme-subtle border theme-border"><span class="theme-text-muted">Conversión</span><p class="text-lg font-extrabold mt-0.5">${convRate.toFixed(2)}%</p></div>
+        <div class="p-3.5 rounded-2xl theme-subtle border theme-border"><span class="theme-text-muted">ROI estimado</span><p class="text-lg font-extrabold mt-0.5 text-emerald-600">${roiPct.toFixed(1)}%</p></div>
+        <div class="p-3.5 rounded-2xl theme-subtle border theme-border"><span class="theme-text-muted">Artículos / Orden</span><p class="text-lg font-extrabold mt-0.5">${avgOrderItems.toFixed(1)}</p></div>
+        <div class="p-3.5 rounded-2xl theme-subtle border theme-border"><span class="theme-text-muted">Costo acumulado</span><p class="text-lg font-extrabold mt-0.5">${formatUSD(costTotal)}</p></div>
+        <div class="p-3.5 rounded-2xl theme-subtle border theme-border"><span class="theme-text-muted">SKUs activos</span><p class="text-lg font-extrabold mt-0.5">${appState.products.filter(p => p.active).length}</p></div>
+      `);
+
+      const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setV('cfg-card-alpha', appState.theme.cardAlpha ?? 100);
+      setV('cfg-neon-color', appState.theme.neonColor || appState.theme.accentPrimary || '#E88D67');
+      const nChk = document.getElementById('cfg-neon-enabled');
+      if (nChk) nChk.checked = !!appState.theme.neonEnabled;
+      setV('cfg-title-badge', appState.theme.officialBadgeText || 'Oficial');
+      setV('cfg-hero-subtitle', appState.config.heroSubtitle || '');
+      setV('cfg-rating-title', appState.theme.ratingTitle || '¿Qué te parece nuestra tienda y atención?');
+      setV('cfg-rating-subtitle', appState.theme.ratingSubtitle || '');
+      setV('cfg-label-share', appState.theme.shareLabel || 'Compartir tienda');
+      setV('cfg-label-advisory', appState.config.directAdvisory?.label || 'Asesoría Directa');
+      previewCardEffects();
+    };
+
+    const _origSaveAdminConfig_v3 = saveAdminConfig;
+    saveAdminConfig = function() {
+      const g = (id) => document.getElementById(id)?.value;
+      appState.theme.cardAlpha = Number(g('cfg-card-alpha') ?? 100);
+      appState.theme.neonEnabled = !!document.getElementById('cfg-neon-enabled')?.checked;
+      appState.theme.neonColor = g('cfg-neon-color') || appState.theme.accentPrimary;
+      appState.theme.officialBadgeText = (g('cfg-title-badge') || 'Oficial').trim();
+      appState.config.heroSubtitle = (g('cfg-hero-subtitle') || '').trim();
+      appState.theme.ratingTitle = (g('cfg-rating-title') || '').trim();
+      appState.theme.ratingSubtitle = (g('cfg-rating-subtitle') || '').trim();
+      appState.theme.shareLabel = (g('cfg-label-share') || 'Compartir tienda').trim();
+      appState.config.directAdvisory.label = (g('cfg-label-advisory') || 'Asesoría Directa').trim();
+      _origSaveAdminConfig_v3();
+    };
+
+    const _origApplyThemeAndBrand_v3 = applyThemeAndBrand;
+    applyThemeAndBrand = function() {
+      _origApplyThemeAndBrand_v3();
+      setText('header-official-badge', appState.theme.officialBadgeText || 'Oficial');
+      setText('rating-widget-title', appState.theme.ratingTitle || '¿Qué te parece nuestra tienda y atención?');
+      if (appState.theme.ratingSubtitle) setText('rating-widget-subtitle', appState.theme.ratingSubtitle);
+      setText('tier2-label-share', appState.theme.shareLabel || 'Compartir tienda');
+      const advLabel = appState.config.directAdvisory?.label || 'Asesoría Directa';
+      setText('tier2-label-advisory', advLabel);
+      setText('hero-advisory-label', advLabel);
+      setText('card-advisory-label', advLabel);
+      setText('bot-advisory-label', advLabel);
+      const root = document.documentElement;
+      root.style.setProperty('--product-card-alpha', String((appState.theme.cardAlpha ?? 100) / 100));
+      root.style.setProperty('--neon-color', appState.theme.neonColor || appState.theme.accentPrimary || '#E88D67');
+      document.body.classList.toggle('neon-mode', !!appState.theme.neonEnabled);
     };
 
   </script>
