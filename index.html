@@ -2024,6 +2024,7 @@
     function exportStatsExcel() {
       const rows = appState.orders.map(o => `<tr><td>${o.id}</td><td>${o.date}</td><td>${o.customerName}</td><td>${o.status}</td><td>${o.totalUSD}</td><td>${o.netProfit}</td></tr>`).join('');
       const xls = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body><table border="1"><tr><th>Orden</th><th>Fecha</th><th>Cliente</th><th>Estado</th><th>Total USD</th><th>Ganancia USD</th></tr>${rows}</table>
+
 <script>
 (function() {
   function hexToRgb(hex) {
@@ -2327,7 +2328,7 @@
 })();
 </script>
 
-</body></html>`;
+</body></html>`;`;
       const blob = new Blob([xls], { type: 'application/vnd.ms-excel' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -2523,57 +2524,6 @@
 
     const ICON_CHOICES = ['whatsapp', 'telegram', 'instagram', 'facebook', 'x', 'linkedin', 'tiktok', 'youtube', 'link', 'smartphone', 'globe', 'share-2', 'briefcase', 'video'];
 
-    function extractPaletteFromImage(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const ctx = canvas.getContext('2d');
-          canvas.width = 48; canvas.height = 48;
-          ctx.drawImage(img, 0, 0, 48, 48);
-          const data = ctx.getImageData(0, 0, 48, 48).data;
-          const buckets = new Map();
-          for (let i = 0; i < data.length; i += 16) {
-            if (data[i + 3] < 128) continue;
-            const r = Math.round(data[i] / 32) * 32;
-            const g = Math.round(data[i + 1] / 32) * 32;
-            const b = Math.round(data[i + 2] / 32) * 32;
-            const key = `${r},${g},${b}`;
-            buckets.set(key, (buckets.get(key) || 0) + 1);
-          }
-          const sorted = [...buckets.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
-          const toHex = (rgb) => '#' + rgb.split(',').map(n => Math.min(255, Number(n)).toString(16).padStart(2, '0')).join('');
-          const hexes = sorted.map(([k]) => toHex(k));
-          if (!hexes.length) return;
-
-          const accent = hexes[0];
-          const isDark = (() => {
-            const [r, g, b] = sorted[0][0].split(',').map(Number);
-            return (0.299 * r + 0.587 * g + 0.114 * b) < 128;
-          })();
-          appState.theme.accentPrimary = accent;
-          appState.theme.neonColor = accent;
-          appState.theme.bgMain = isDark ? '#0F141A' : '#FAF7F2';
-          appState.theme.bgSurface = isDark ? '#18202A' : '#FFFFFF';
-          appState.theme.bgSubtle = isDark ? '#232D3B' : '#F2ECE3';
-          appState.theme.textMain = isDark ? '#F3F4F6' : '#2D2622';
-          appState.theme.textMuted = isDark ? '#9CA3AF' : '#6E635C';
-
-          const sw = document.getElementById('extracted-palette-swatches');
-          if (sw) sw.innerHTML = hexes.map(h => `<span title="${h}" class="w-5 h-5 rounded-full border border-black/20 inline-block" style="background:${h}"></span>`).join('');
-          saveState();
-          applyThemeAndBrand();
-          renderAdminAll();
-          showToast('Paleta extraída desde la imagen y aplicada', 'success');
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
     function previewBrandAndTypography() {
       const brandMode = document.getElementById('cfg-brand-style')?.value || appState.theme.brandStyle || 'editorial';
       const colorMode = document.getElementById('cfg-font-color-mode')?.value || appState.theme.fontColorMode || 'auto';
@@ -2652,6 +2602,7 @@
     };
 
   </script>
+
 
 <script>
 (function() {
