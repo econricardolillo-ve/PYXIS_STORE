@@ -372,12 +372,24 @@
             <p class="text-xs theme-text-muted">Estadísticas, órdenes, catálogo, diseño, tipografía, espaciados, asesoría directa, compartir, bot y respaldo.</p>
           </div>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" onclick="exportBackupJSON()" class="px-3.5 py-2 theme-btn theme-subtle border theme-border text-xs font-bold flex items-center gap-1.5">
-            <i data-lucide="download" class="w-3.5 h-3.5"></i> Exportar JSON
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="exportStatsExcel()" class="px-3 py-2 theme-btn bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Excel
           </button>
-          <label class="px-3.5 py-2 theme-btn theme-subtle border theme-border text-xs font-bold flex items-center gap-1.5 cursor-pointer">
-            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Importar JSON
+          <button type="button" onclick="exportStatsCSV()" class="px-3 py-2 theme-btn theme-subtle border theme-border text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="file-text" class="w-3.5 h-3.5"></i> CSV
+          </button>
+          <button type="button" onclick="exportStatsPDF()" class="px-3 py-2 theme-btn theme-subtle border theme-border text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i> PDF
+          </button>
+          <button type="button" onclick="syncStatsWithGoogle()" class="px-3 py-2 theme-btn bg-sky-600 text-white text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i> Google Sync
+          </button>
+          <button type="button" onclick="exportBackupJSON()" class="px-3 py-2 theme-btn theme-subtle border theme-border text-xs font-bold flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> JSON
+          </button>
+          <label class="px-3 py-2 theme-btn theme-subtle border theme-border text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Importar
             <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
           </label>
           <button type="button" onclick="switchTab('vitrina')" class="px-3.5 py-2 theme-btn theme-subtle border theme-border text-xs font-bold flex items-center gap-1.5">
@@ -389,8 +401,8 @@
         </div>
       </div>
 
-      <!-- KPIs -->
-      <div class="grid grid-cols-2 lg:grid-cols-6 gap-3.5">
+      <!-- KPIs + Rendimiento -->
+      <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
         <div class="theme-card p-4">
           <span class="text-[10px] font-bold uppercase tracking-wider theme-text-muted">Ventas Totales</span>
           <p id="admin-kpi-sales" class="text-xl font-extrabold mt-1">$0.00</p>
@@ -414,6 +426,14 @@
         <div class="theme-card p-4">
           <span class="text-[10px] font-bold uppercase tracking-wider theme-text-muted">Stock Crítico</span>
           <p id="admin-kpi-lowstock" class="text-xl font-extrabold mt-1 text-amber-600">0</p>
+        </div>
+        <div class="theme-card p-4">
+          <span class="text-[10px] font-bold uppercase tracking-wider theme-text-muted">Ticket Prom.</span>
+          <p id="admin-kpi-ticket" class="text-xl font-extrabold mt-1">$0.00</p>
+        </div>
+        <div class="theme-card p-4">
+          <span class="text-[10px] font-bold uppercase tracking-wider theme-text-muted">Margen Neto</span>
+          <p id="admin-kpi-margin" class="text-xl font-extrabold mt-1 text-sky-600">0%</p>
         </div>
       </div>
 
@@ -449,6 +469,19 @@
           <div class="theme-card p-5 space-y-3">
             <h3 class="text-sm font-bold">Estado de Órdenes</h3>
             <div id="admin-order-status-bars" class="space-y-2.5 text-xs"></div>
+          </div>
+        </div>
+        <div class="theme-card p-5 space-y-4">
+          <h3 class="text-sm font-bold">Rendimiento Operativo y Sincronización con Google</h3>
+          <div id="admin-performance-metrics" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"></div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t theme-border text-xs">
+            <div class="md:col-span-2">
+              <label class="font-bold theme-text-muted">URL Google Apps Script / Sheets Webhook</label>
+              <input id="cfg-google-webhook" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full mt-1 px-3.5 py-2 theme-subtle border theme-border rounded-xl" />
+            </div>
+            <div class="flex items-end gap-2">
+              <button type="button" onclick="saveGoogleWebhook()" class="px-4 py-2 theme-btn theme-accent-bg font-bold w-full">Guardar Webhook</button>
+            </div>
           </div>
         </div>
         <div class="theme-card p-5 space-y-3">
@@ -545,6 +578,41 @@
             <label class="font-bold theme-text-muted">Tamaño Título Hero (px)</label>
             <input id="cfg-title-size" type="number" min="22" max="48" class="w-full mt-1 px-3.5 py-2.5 theme-subtle border theme-border rounded-xl" />
           </div>
+          <div>
+            <label class="font-bold theme-text-muted">Tipografía Cuerpo</label>
+            <select id="cfg-font-body" class="w-full mt-1 px-3.5 py-2.5 theme-subtle border theme-border rounded-xl">
+              <option value="'Plus Jakarta Sans', sans-serif">Plus Jakarta Sans</option>
+              <option value="'DM Sans', sans-serif">DM Sans</option>
+              <option value="'Outfit', sans-serif">Outfit</option>
+              <option value="'Poppins', sans-serif">Poppins</option>
+              <option value="'Space Grotesk', sans-serif">Space Grotesk</option>
+              <option value="'Lora', serif">Lora (Editorial)</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold theme-text-muted">Tipografía Títulos</label>
+            <select id="cfg-font-heading" class="w-full mt-1 px-3.5 py-2.5 theme-subtle border theme-border rounded-xl">
+              <option value="'Plus Jakarta Sans', sans-serif">Plus Jakarta Sans</option>
+              <option value="'Outfit', sans-serif">Outfit</option>
+              <option value="'Space Grotesk', sans-serif">Space Grotesk</option>
+              <option value="'Lora', serif">Lora (Editorial)</option>
+              <option value="'Poppins', sans-serif">Poppins</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold theme-text-muted">Imagen de Perfil / Logo</label>
+            <div class="flex items-center gap-2 mt-1">
+              <label class="px-3 py-2 theme-subtle border theme-border rounded-xl font-bold cursor-pointer hover:opacity-85 whitespace-nowrap">
+                Subir imagen
+                <input id="cfg-logo-upload" type="file" accept="image/*" onchange="handleLogoUpload(event)" class="hidden" />
+              </label>
+              <button type="button" onclick="clearLogoImage()" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 font-bold">Quitar</button>
+            </div>
+          </div>
+          <div class="md:col-span-3">
+            <label class="font-bold theme-text-muted">Imagen de Fondo (URL opcional)</label>
+            <input id="cfg-bg-image" type="url" placeholder="https://..." class="w-full mt-1 px-3.5 py-2.5 theme-subtle border theme-border rounded-xl" />
+          </div>
         </div>
         <div class="flex flex-wrap gap-3 pt-2 border-t theme-border">
           <button type="button" onclick="saveAdminConfig()" class="px-5 py-2.5 theme-btn theme-accent-bg text-xs font-bold">Guardar Marca y Diseño</button>
@@ -575,6 +643,20 @@
             <label class="font-bold theme-text-muted">Datos Pago Móvil / Transferencia</label>
             <input id="cfg-pago-movil" type="text" class="w-full mt-1 px-3.5 py-2.5 theme-subtle border theme-border rounded-xl" />
           </div>
+        </div>
+        <div class="space-y-3 pt-4 border-t theme-border text-xs">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-sm">Asesoría Directa Adicional (Múltiples Números / Contactos)</h4>
+            <button type="button" onclick="addAdvisoryContact()" class="px-3 py-1.5 rounded-xl theme-accent-bg font-bold">+ Agregar Contacto</button>
+          </div>
+          <div id="admin-advisory-contacts-list" class="space-y-2"></div>
+        </div>
+        <div class="space-y-3 pt-4 border-t theme-border text-xs">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-sm">Redes Sociales y Canales de Compartir (con Ícono)</h4>
+            <button type="button" onclick="addShareNetwork()" class="px-3 py-1.5 rounded-xl theme-subtle border theme-border font-bold">+ Agregar Red</button>
+          </div>
+          <div id="admin-share-networks-list" class="space-y-2"></div>
         </div>
         <div class="flex flex-wrap gap-3 pt-2 border-t theme-border">
           <button type="button" onclick="saveAdminConfig()" class="px-5 py-2.5 theme-btn theme-accent-bg text-xs font-bold">Guardar Canales y BCV</button>
@@ -1607,6 +1689,223 @@
       refreshIcons();
       if (appState.config.bcvAutoSync !== false) fetchOfficialBCVRate(false);
     });
+
+    // Extensiones v2: contactos múltiples de asesoría, redes sociales, tipografías, logo, estadísticas y Google Sync
+    if (!appState.config.advisoryContacts) {
+      appState.config.advisoryContacts = [
+        { id: 'adv1', label: 'Ventas Maracay (WhatsApp)', phone: '584120000000', note: 'Atención inmediata' },
+        { id: 'adv2', label: 'Soporte Técnico / Garantías', phone: '584140000000', note: 'UPS, inversores y redes' }
+      ];
+    }
+    if (!appState.config.googleWebhook) appState.config.googleWebhook = '';
+
+    // Expandir redes sociales por defecto si solo hay 4
+    if ((appState.config.shareOptions || []).length <= 4) {
+      appState.config.shareOptions = [
+        { id: 'sh_copy', label: 'Copiar enlace y mensaje', icon: 'link', action: 'copy', urlTemplate: '', enabled: true },
+        { id: 'sh_native', label: 'Compartir desde el dispositivo', icon: 'smartphone', action: 'native', urlTemplate: '', enabled: true },
+        { id: 'sh_wa', label: 'WhatsApp', icon: 'whatsapp', action: 'url', urlTemplate: 'https://wa.me/?text={FULL_TEXT}', enabled: true },
+        { id: 'sh_tg', label: 'Telegram', icon: 'telegram', action: 'url', urlTemplate: 'https://t.me/share/url?url={URL}&text={TEXT}', enabled: true },
+        { id: 'sh_ig', label: 'Instagram', icon: 'instagram', action: 'copy', urlTemplate: '', enabled: true },
+        { id: 'sh_fb', label: 'Facebook', icon: 'facebook', action: 'url', urlTemplate: 'https://www.facebook.com/sharer/sharer.php?u={URL}', enabled: true },
+        { id: 'sh_x', label: 'X (Twitter)', icon: 'share-2', action: 'url', urlTemplate: 'https://twitter.com/intent/tweet?text={FULL_TEXT}', enabled: true },
+        { id: 'sh_li', label: 'LinkedIn', icon: 'briefcase', action: 'url', urlTemplate: 'https://www.linkedin.com/sharing/share-offsite/?url={URL}', enabled: true },
+        { id: 'sh_tt', label: 'TikTok', icon: 'video', action: 'copy', urlTemplate: '', enabled: true }
+      ];
+    }
+
+    function handleLogoUpload(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        appState.theme.logoImage = r.result;
+        saveState();
+        applyThemeAndBrand();
+        showToast('Imagen de perfil/logo actualizada', 'success');
+      };
+      r.readAsDataURL(f);
+    }
+
+    function clearLogoImage() {
+      appState.theme.logoImage = '';
+      saveState();
+      applyThemeAndBrand();
+      showToast('Imagen de perfil eliminada', 'info');
+    }
+
+    function addAdvisoryContact() {
+      appState.config.advisoryContacts = appState.config.advisoryContacts || [];
+      appState.config.advisoryContacts.push({ id: 'adv_' + Date.now(), label: 'Nuevo Contacto', phone: '584120000000', note: 'Asesoría directa' });
+      saveState();
+      renderAdvisoryAndShareEditors();
+    }
+
+    function removeAdvisoryContact(id) {
+      appState.config.advisoryContacts = (appState.config.advisoryContacts || []).filter(c => c.id !== id);
+      saveState();
+      renderAdvisoryAndShareEditors();
+    }
+
+    function addShareNetwork() {
+      appState.config.shareOptions = appState.config.shareOptions || [];
+      appState.config.shareOptions.push({ id: 'sh_' + Date.now(), label: 'Nueva Red', icon: 'globe', action: 'url', urlTemplate: '{URL}', enabled: true });
+      saveState();
+      renderAdvisoryAndShareEditors();
+      renderShareDropdownMenu();
+    }
+
+    function removeShareNetwork(id) {
+      appState.config.shareOptions = (appState.config.shareOptions || []).filter(s => s.id !== id);
+      saveState();
+      renderAdvisoryAndShareEditors();
+      renderShareDropdownMenu();
+    }
+
+    function renderAdvisoryAndShareEditors() {
+      const advBox = document.getElementById('admin-advisory-contacts-list');
+      if (advBox) {
+        advBox.innerHTML = (appState.config.advisoryContacts || []).map(c => `
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 p-2.5 rounded-xl theme-subtle border theme-border items-center">
+            <input value="${c.label}" onchange="updateAdvField('${c.id}','label',this.value)" placeholder="Etiqueta" class="sm:col-span-4 px-2.5 py-1.5 theme-surface border theme-border rounded-lg" />
+            <input value="${c.phone}" onchange="updateAdvField('${c.id}','phone',this.value)" placeholder="58412..." class="sm:col-span-3 px-2.5 py-1.5 theme-surface border theme-border rounded-lg font-mono" />
+            <input value="${c.note || ''}" onchange="updateAdvField('${c.id}','note',this.value)" placeholder="Nota" class="sm:col-span-4 px-2.5 py-1.5 theme-surface border theme-border rounded-lg" />
+            <button type="button" onclick="removeAdvisoryContact('${c.id}')" class="sm:col-span-1 px-2 py-1.5 rounded-lg bg-rose-50 text-rose-600 font-bold">✕</button>
+          </div>
+        `).join('');
+      }
+      const shBox = document.getElementById('admin-share-networks-list');
+      if (shBox) {
+        shBox.innerHTML = (appState.config.shareOptions || []).map(s => `
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 p-2.5 rounded-xl theme-subtle border theme-border items-center">
+            <input value="${s.label}" onchange="updateShareField('${s.id}','label',this.value)" placeholder="Red" class="sm:col-span-3 px-2.5 py-1.5 theme-surface border theme-border rounded-lg" />
+            <input value="${s.icon}" onchange="updateShareField('${s.id}','icon',this.value)" placeholder="ícono (whatsapp, globe, share-2...)" class="sm:col-span-3 px-2.5 py-1.5 theme-surface border theme-border rounded-lg font-mono" />
+            <input value="${s.urlTemplate || ''}" onchange="updateShareField('${s.id}','urlTemplate',this.value)" placeholder="URL con {URL} / {FULL_TEXT}" class="sm:col-span-4 px-2.5 py-1.5 theme-surface border theme-border rounded-lg font-mono" />
+            <label class="sm:col-span-1 flex items-center gap-1 justify-center"><input type="checkbox" ${s.enabled !== false ? 'checked' : ''} onchange="updateShareField('${s.id}','enabled',this.checked)" />On</label>
+            <button type="button" onclick="removeShareNetwork('${s.id}')" class="sm:col-span-1 px-2 py-1.5 rounded-lg bg-rose-50 text-rose-600 font-bold">✕</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function updateAdvField(id, field, val) {
+      const item = (appState.config.advisoryContacts || []).find(c => c.id === id);
+      if (item) { item[field] = val; saveState(); }
+    }
+
+    function updateShareField(id, field, val) {
+      const item = (appState.config.shareOptions || []).find(s => s.id === id);
+      if (item) { item[field] = val; saveState(); renderShareDropdownMenu(); }
+    }
+
+    function saveGoogleWebhook() {
+      appState.config.googleWebhook = (document.getElementById('cfg-google-webhook')?.value || '').trim();
+      saveState();
+      showToast('Webhook de Google guardado', 'success');
+    }
+
+    async function syncStatsWithGoogle() {
+      const url = appState.config.googleWebhook;
+      if (!url) { showToast('Configura primero la URL de Google Apps Script en Estadísticas', 'error'); return; }
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ store: appState.config.storeName, date: new Date().toISOString(), orders: appState.orders, products: appState.products, analytics: appState.analytics })
+        });
+        showToast('Datos enviados a Google Sheets / Apps Script', 'success');
+      } catch (e) {
+        showToast('Error al sincronizar con Google', 'error');
+      }
+    }
+
+    function exportStatsCSV() {
+      const rows = [['Orden', 'Fecha', 'Cliente', 'Telefono', 'Estado', 'Total_USD', 'Ganancia_USD']];
+      appState.orders.forEach(o => rows.push([o.id, o.date, o.customerName, o.customerPhone, o.status, o.totalUSD, o.netProfit]));
+      const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `aureatech-estadisticas-${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      showToast('Estadísticas CSV descargadas', 'success');
+    }
+
+    function exportStatsExcel() {
+      const rows = appState.orders.map(o => `<tr><td>${o.id}</td><td>${o.date}</td><td>${o.customerName}</td><td>${o.status}</td><td>${o.totalUSD}</td><td>${o.netProfit}</td></tr>`).join('');
+      const xls = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body><table border="1"><tr><th>Orden</th><th>Fecha</th><th>Cliente</th><th>Estado</th><th>Total USD</th><th>Ganancia USD</th></tr>${rows}</table></body></html>`;
+      const blob = new Blob([xls], { type: 'application/vnd.ms-excel' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `aureatech-estadisticas-${new Date().toISOString().slice(0,10)}.xls`;
+      a.click();
+      showToast('Estadísticas Excel (.xls) descargadas', 'success');
+    }
+
+    function exportStatsPDF() {
+      window.print();
+    }
+
+    const _origRenderAdminAll = renderAdminAll;
+    renderAdminAll = function() {
+      _origRenderAdminAll();
+      const validOrders = appState.orders.filter(o => o.status !== 'CANCELADA');
+      const sales = validOrders.reduce((a, o) => a + Number(o.totalUSD || 0), 0);
+      const profit = validOrders.reduce((a, o) => a + Number(o.netProfit || 0), 0);
+      const ticket = validOrders.length ? sales / validOrders.length : 0;
+      const marginPct = sales > 0 ? (profit / sales) * 100 : 0;
+      setText('admin-kpi-ticket', formatUSD(ticket));
+      setText('admin-kpi-margin', `${marginPct.toFixed(1)}%`);
+
+      const totalUnits = validOrders.reduce((a, o) => a + (o.items || []).reduce((b, it) => b + Number(it.qty || 1), 0), 0);
+      const convRate = appState.analytics.pageViews ? (validOrders.length / appState.analytics.pageViews) * 100 : 0;
+      setHTML('admin-performance-metrics', `
+        <div class="p-3.5 rounded-2xl theme-subtle border theme-border"><span class="theme-text-muted">Unidades vendidas</span><p class="text-lg font-extrabold mt-0.5">${totalUnits}</p></div>
+        <div class="p-3.5 rounded-2xl theme-subtle border theme-border"><span class="theme-text-muted">Conversión estimada</span><p class="text-lg font-extrabold mt-0.5">${convRate.toFixed(2)}%</p></div>
+        <div class="p-3.5 rounded-2xl theme-subtle border theme-border"><span class="theme-text-muted">SKUs activos</span><p class="text-lg font-extrabold mt-0.5">${appState.products.filter(p => p.active).length}</p></div>
+      `);
+
+      const gw = document.getElementById('cfg-google-webhook');
+      if (gw) gw.value = appState.config.googleWebhook || '';
+      const fb = document.getElementById('cfg-font-body');
+      if (fb) fb.value = appState.theme.fontBody || "'Plus Jakarta Sans', sans-serif";
+      const fh = document.getElementById('cfg-font-heading');
+      if (fh) fh.value = appState.theme.fontHeading || "'Plus Jakarta Sans', sans-serif";
+      const bgImg = document.getElementById('cfg-bg-image');
+      if (bgImg) bgImg.value = appState.theme.bgImage || '';
+
+      renderAdvisoryAndShareEditors();
+    };
+
+    const _origSaveAdminConfig = saveAdminConfig;
+    saveAdminConfig = function() {
+      appState.theme.fontBody = document.getElementById('cfg-font-body')?.value || "'Plus Jakarta Sans', sans-serif";
+      appState.theme.fontHeading = document.getElementById('cfg-font-heading')?.value || "'Plus Jakarta Sans', sans-serif";
+      appState.theme.bgImage = (document.getElementById('cfg-bg-image')?.value || '').trim();
+      _origSaveAdminConfig();
+    };
+
+    const _origApplyThemeAndBrand = applyThemeAndBrand;
+    applyThemeAndBrand = function() {
+      _origApplyThemeAndBrand();
+      const root = document.documentElement;
+      root.style.setProperty('--font-body', appState.theme.fontBody || "'Plus Jakarta Sans', sans-serif");
+      root.style.setProperty('--font-heading', appState.theme.fontHeading || "'Plus Jakarta Sans', sans-serif");
+      const bgLayer = document.getElementById('custom-bg-layer');
+      if (bgLayer) {
+        if (appState.theme.bgImage) {
+          bgLayer.style.backgroundImage = `url('${appState.theme.bgImage}')`;
+          bgLayer.style.backgroundSize = 'cover';
+          bgLayer.style.backgroundPosition = 'center';
+          bgLayer.style.opacity = '0.18';
+        } else {
+          bgLayer.style.backgroundImage = 'none';
+          bgLayer.style.opacity = '0';
+        }
+      }
+    };
+
   </script>
 </body>
 </html>
